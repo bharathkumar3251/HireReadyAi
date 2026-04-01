@@ -74,35 +74,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       password,
       options: {
-        data: { full_name: fullName },
+        data: { full_name: fullName, role: selectedRole },
         emailRedirectTo: window.location.origin,
       },
     });
     if (error) throw error;
 
     if (data.user) {
-      // The DB trigger creates a 'student' role row automatically.
-      // If a different role was selected, update it.
-      if (selectedRole !== "student") {
-        // Retry up to 5 times to handle timing with the trigger
-        let updated = false;
-        for (let i = 0; i < 5; i++) {
-          await new Promise(r => setTimeout(r, 300));
-          const { error: updateError } = await supabase
-            .from("user_roles")
-            .update({ role: selectedRole })
-            .eq("user_id", data.user.id);
-          if (!updateError) {
-            updated = true;
-            break;
-          }
-        }
-        if (updated) {
-          setRole(selectedRole);
-        }
-      } else {
-        setRole("student");
-      }
+      setRole(selectedRole);
     }
   };
 
