@@ -288,9 +288,9 @@ RESPOND ONLY with a valid JSON array. No markdown, no explanation outside JSON.
           "Authorization": `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
+          model: "google/gemini-2.5-pro",
           messages: [{ role: "user", content: prompt }],
-          temperature: 0.8,
+          temperature: 0.85,
         }),
       });
 
