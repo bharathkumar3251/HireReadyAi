@@ -208,22 +208,38 @@ serve(async (req) => {
   }
 
   try {
-    const { category = "dsa", difficulty = "easy", count = 3 } = await req.json();
+    const { category = "dsa", difficulty = "hard", count = 10 } = await req.json();
 
     const categoryDescriptions: Record<string, string> = {
-      dsa: "Data Structures & Algorithms — arrays, linked lists, trees, graphs, sorting, searching, dynamic programming, greedy algorithms",
-      web: "Web Development — DOM manipulation, API design, async patterns, data processing, caching strategies",
-      logic: "Logic & Problem Solving — mathematical puzzles, pattern recognition, combinatorics, game theory",
-      ai: "AI/Programming — data analysis, machine learning concepts, matrix operations, statistical computations",
+      dsa: "Data Structures & Algorithms — arrays, linked lists, trees, graphs, sorting, searching",
+      arrays: "Arrays & Strings — two pointers, sliding window, prefix sums, kadane, rotation",
+      linkedlist: "Linked Lists — reversal, merging, cycle detection, fast/slow pointers, LRU cache",
+      trees: "Trees & Binary Trees — traversals, BST, LCA, serialization, diameter, recursion",
+      graphs: "Graphs — BFS, DFS, Dijkstra, Bellman-Ford, MST (Kruskal/Prim), topological sort, union-find",
+      dp: "Dynamic Programming — knapsack, LIS, LCS, matrix DP, tree DP, bitmask DP, digit DP",
+      greedy: "Greedy Algorithms — interval scheduling, Huffman, activity selection, exchange arguments",
+      recursion: "Recursion & Backtracking — N-Queens, Sudoku, permutations, combinations, word search",
+      math: "Math & Number Theory — primes, GCD, modular arithmetic, combinatorics, probability",
+      bits: "Bit Manipulation — XOR tricks, bitmasks, counting bits, power of two, single number",
+      stacks: "Stacks & Queues — monotonic stack, next greater element, histogram, sliding window max",
+      heap: "Heaps & Priority Queues — top-K, median stream, merge K lists, scheduling",
+      hashing: "Hashing — frequency maps, anagrams, subarray sum, two-sum patterns",
+      web: "Web Development — DOM, API design, async, debounce/throttle, virtual DOM, caching",
+      sql: "SQL & Databases — joins, group by, window functions, subqueries, CTEs, indexes",
+      oop: "OOP & Design Patterns — singleton, factory, observer, LRU cache, parking lot, design problems",
+      system: "System Design — rate limiter, URL shortener, key-value store, distributed cache (coding tasks)",
+      logic: "Logic & Puzzles — mathematical puzzles, pattern recognition, combinatorics, game theory",
+      ai: "AI/ML Programming — data analysis, KNN, linear regression, matrix ops, statistics",
     };
 
     const styleGuide: Record<string, string> = {
-      easy: "LeetCode Easy / GeeksforGeeks School level. Clear problem statement, straightforward logic, 1-2 concepts.",
-      medium: "LeetCode Medium / HackerRank level. Requires combining 2-3 concepts, optimal time complexity matters.",
-      hard: "LeetCode Hard / CodeChef Div1 / competitive programming level. Advanced algorithms, complex edge cases, optimal solutions required.",
+      easy: "LeetCode Easy / GeeksforGeeks School level. Clear, 1-2 concepts.",
+      medium: "LeetCode Medium / HackerRank level. Combine 2-3 concepts, optimal time complexity matters.",
+      hard: "LeetCode Hard / CodeChef Div1 / FAANG interview level. Advanced algorithms, tight constraints, multiple edge cases. The kind of problem asked at Google/Amazon/Microsoft on-site interviews.",
+      company: "Top-tier company on-site interview level (Google, Meta, Amazon, Apple, Netflix). Multi-step reasoning, requires optimal time AND space, tricky edge cases.",
     };
 
-    const prompt = `You are a competitive programming problem setter. Generate exactly ${count} ORIGINAL ${difficulty} coding problems for: ${categoryDescriptions[category] || category}.
+    const prompt = `You are a senior interviewer at a top tech company setting problems. Generate exactly ${count} ORIGINAL ${difficulty} coding problems for: ${categoryDescriptions[category] || category}. These must feel like real interview questions — challenging, well-defined, and unambiguous.
 
 Style: ${styleGuide[difficulty] || styleGuide["easy"]}
 
