@@ -1,4 +1,3 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -6,375 +5,305 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-function makeProblem(title: string, desc: string, cat: string, diff: string, constraints: string, hints: string[], starterCode: Record<string,string>, testCases: any[], hiddenTestCases: any[]) {
-  return { title, description: desc, category: cat, difficulty: diff, constraints, hints, starterCode, testCases, hiddenTestCases };
-}
-
-const fallbackProblems: Record<string, Record<string, any[]>> = {
-  dsa: {
-    easy: [
-      makeProblem(
-        "Two Sum Target",
-        "Problem Statement:\nGiven an array of integers 'nums' and an integer 'target', return indices of the two numbers such that they add up to target. Each input has exactly one solution.\n\nInput Format:\n- First line: array of integers\n- Second line: target integer\n\nOutput Format:\n- Array of two indices\n\nExample 1:\nInput: nums = [2, 7, 11, 15], target = 9\nOutput: [0, 1]\nExplanation: nums[0] + nums[1] = 2 + 7 = 9\n\nExample 2:\nInput: nums = [3, 2, 4], target = 6\nOutput: [1, 2]",
-        "dsa", "easy", "2 <= nums.length <= 10^4\n-10^9 <= nums[i] <= 10^9\nOnly one valid answer exists.",
-        ["Use a hash map to store seen values", "For each element, check if target - element exists in the map"],
-        { javascript: "function twoSum(nums, target) {\n  // Your code here\n  return [];\n}", python: "def two_sum(nums, target):\n    # Your code here\n    return []", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nvector<int> twoSum(vector<int>& nums, int target) {\n    // Your code here\n    return {};\n}", java: "class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Your code here\n        return new int[]{};\n    }\n}" },
-        [{ input: "[2,7,11,15], 9", expectedOutput: "[0,1]" }, { input: "[3,2,4], 6", expectedOutput: "[1,2]" }],
-        [{ input: "[3,3], 6", expectedOutput: "[0,1]" }, { input: "[1,5,3,7], 8", expectedOutput: "[1,2]" }]
-      ),
-      makeProblem(
-        "Reverse Words in String",
-        "Problem Statement:\nGiven a string 's', reverse the order of words. A word is a sequence of non-space characters separated by spaces.\n\nInput Format:\n- A string with words separated by spaces\n\nOutput Format:\n- String with words in reversed order\n\nExample 1:\nInput: s = \"hello world\"\nOutput: \"world hello\"\n\nExample 2:\nInput: s = \"the sky is blue\"\nOutput: \"blue is sky the\"",
-        "dsa", "easy", "1 <= s.length <= 10^4\ns contains only letters and spaces",
-        ["Split by spaces", "Reverse the resulting array and join"],
-        { javascript: "function reverseWords(s) {\n  // Your code here\n  return '';\n}", python: "def reverse_words(s):\n    # Your code here\n    return ''", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nstring reverseWords(string s) {\n    // Your code here\n    return \"\";\n}", java: "class Solution {\n    public String reverseWords(String s) {\n        // Your code here\n        return \"\";\n    }\n}" },
-        [{ input: "\"hello world\"", expectedOutput: "\"world hello\"" }, { input: "\"the sky is blue\"", expectedOutput: "\"blue is sky the\"" }],
-        [{ input: "\"a\"", expectedOutput: "\"a\"" }]
-      ),
-      makeProblem(
-        "Count Frequency of Elements",
-        "Problem Statement:\nGiven an array of integers, return a mapping of each element to its frequency.\n\nInput Format:\n- Array of integers\n\nOutput Format:\n- Object/Map with element as key, count as value\n\nExample 1:\nInput: [1, 2, 2, 3, 3, 3]\nOutput: {1: 1, 2: 2, 3: 3}\n\nExample 2:\nInput: [5, 5, 5]\nOutput: {5: 3}",
-        "dsa", "easy", "1 <= arr.length <= 10^5",
-        ["Use a hash map", "Iterate once through the array"],
-        { javascript: "function countFrequency(arr) {\n  // Your code here\n  return {};\n}", python: "def count_frequency(arr):\n    # Your code here\n    return {}", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nmap<int,int> countFrequency(vector<int>& arr) {\n    // Your code here\n    return {};\n}", java: "class Solution {\n    public Map<Integer,Integer> countFrequency(int[] arr) {\n        // Your code here\n        return new HashMap<>();\n    }\n}" },
-        [{ input: "[1,2,2,3,3,3]", expectedOutput: "{1:1,2:2,3:3}" }],
-        [{ input: "[7]", expectedOutput: "{7:1}" }]
-      ),
-    ],
-    medium: [
-      makeProblem(
-        "Longest Substring Without Repeating Characters",
-        "Problem Statement:\nGiven a string 's', find the length of the longest substring without repeating characters.\n\nInput Format:\n- A string s\n\nOutput Format:\n- An integer representing the length\n\nExample 1:\nInput: s = \"abcabcbb\"\nOutput: 3\nExplanation: The longest substring is \"abc\", length 3.\n\nExample 2:\nInput: s = \"bbbbb\"\nOutput: 1\n\nExample 3:\nInput: s = \"pwwkew\"\nOutput: 3",
-        "dsa", "medium", "0 <= s.length <= 5 * 10^4\ns consists of English letters, digits, symbols",
-        ["Use sliding window technique", "Use a Set to track characters in the current window"],
-        { javascript: "function lengthOfLongest(s) {\n  // Your code here\n  return 0;\n}", python: "def length_of_longest(s):\n    # Your code here\n    return 0", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nint lengthOfLongest(string s) {\n    // Your code here\n    return 0;\n}", java: "class Solution {\n    public int lengthOfLongest(String s) {\n        // Your code here\n        return 0;\n    }\n}" },
-        [{ input: "\"abcabcbb\"", expectedOutput: "3" }, { input: "\"bbbbb\"", expectedOutput: "1" }, { input: "\"pwwkew\"", expectedOutput: "3" }],
-        [{ input: "\"\"", expectedOutput: "0" }, { input: "\"au\"", expectedOutput: "2" }]
-      ),
-      makeProblem(
-        "Maximum Subarray Sum",
-        "Problem Statement:\nGiven an integer array 'nums', find the contiguous subarray with the largest sum and return its sum.\n\nInput Format:\n- Array of integers\n\nOutput Format:\n- Integer (maximum sum)\n\nExample 1:\nInput: nums = [-2,1,-3,4,-1,2,1,-5,4]\nOutput: 6\nExplanation: Subarray [4,-1,2,1] has largest sum = 6.\n\nExample 2:\nInput: nums = [1]\nOutput: 1",
-        "dsa", "medium", "1 <= nums.length <= 10^5\n-10^4 <= nums[i] <= 10^4",
-        ["Kadane's algorithm", "Track current sum and max sum"],
-        { javascript: "function maxSubarraySum(nums) {\n  // Your code here\n  return 0;\n}", python: "def max_subarray_sum(nums):\n    # Your code here\n    return 0", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nint maxSubarraySum(vector<int>& nums) {\n    return 0;\n}", java: "class Solution {\n    public int maxSubarraySum(int[] nums) {\n        return 0;\n    }\n}" },
-        [{ input: "[-2,1,-3,4,-1,2,1,-5,4]", expectedOutput: "6" }, { input: "[1]", expectedOutput: "1" }],
-        [{ input: "[-1]", expectedOutput: "-1" }, { input: "[5,4,-1,7,8]", expectedOutput: "23" }]
-      ),
-      makeProblem(
-        "Group Anagrams",
-        "Problem Statement:\nGiven an array of strings, group the anagrams together. You can return the answer in any order.\n\nInput Format:\n- Array of strings\n\nOutput Format:\n- Array of groups (each group is an array of anagram strings)\n\nExample 1:\nInput: [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]\nOutput: [[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"],[\"bat\"]]\n\nExample 2:\nInput: [\"\"]\nOutput: [[\"\"]]",
-        "dsa", "medium", "1 <= strs.length <= 10^4\n0 <= strs[i].length <= 100",
-        ["Sort each string and use as hash key", "Group strings with the same sorted key"],
-        { javascript: "function groupAnagrams(strs) {\n  // Your code here\n  return [];\n}", python: "def group_anagrams(strs):\n    # Your code here\n    return []", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nvector<vector<string>> groupAnagrams(vector<string>& strs) {\n    return {};\n}", java: "class Solution {\n    public List<List<String>> groupAnagrams(String[] strs) {\n        return new ArrayList<>();\n    }\n}" },
-        [{ input: "[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]", expectedOutput: "[[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"],[\"bat\"]]" }],
-        [{ input: "[\"\"]", expectedOutput: "[[\"\"]]" }, { input: "[\"a\"]", expectedOutput: "[[\"a\"]]" }]
-      ),
-    ],
-    hard: [
-      makeProblem(
-        "Median of Two Sorted Arrays",
-        "Problem Statement:\nGiven two sorted arrays nums1 and nums2 of size m and n respectively, return the median of the two sorted arrays. The overall run time complexity should be O(log(m+n)).\n\nInput Format:\n- Two sorted arrays of integers\n\nOutput Format:\n- A float representing the median\n\nExample 1:\nInput: nums1 = [1,3], nums2 = [2]\nOutput: 2.0\n\nExample 2:\nInput: nums1 = [1,2], nums2 = [3,4]\nOutput: 2.5",
-        "dsa", "hard", "nums1.length == m, nums2.length == n\n0 <= m,n <= 1000\n-10^6 <= nums1[i], nums2[i] <= 10^6",
-        ["Use binary search on the smaller array", "Partition both arrays such that left halves contain the smaller half of combined elements"],
-        { javascript: "function findMedian(nums1, nums2) {\n  // Your code here\n  return 0.0;\n}", python: "def find_median(nums1, nums2):\n    # Your code here\n    return 0.0", cpp: "#include<bits/stdc++.h>\nusing namespace std;\ndouble findMedian(vector<int>& nums1, vector<int>& nums2) {\n    return 0.0;\n}", java: "class Solution {\n    public double findMedian(int[] nums1, int[] nums2) {\n        return 0.0;\n    }\n}" },
-        [{ input: "[1,3], [2]", expectedOutput: "2.0" }, { input: "[1,2], [3,4]", expectedOutput: "2.5" }],
-        [{ input: "[], [1]", expectedOutput: "1.0" }, { input: "[2], []", expectedOutput: "2.0" }]
-      ),
-      makeProblem(
-        "Minimum Window Substring",
-        "Problem Statement:\nGiven two strings s and t, return the minimum window substring of s such that every character in t (including duplicates) is included. If no such window exists, return empty string.\n\nInput Format:\n- Two strings s and t\n\nOutput Format:\n- Minimum window substring\n\nExample 1:\nInput: s = \"ADOBECODEBANC\", t = \"ABC\"\nOutput: \"BANC\"\n\nExample 2:\nInput: s = \"a\", t = \"aa\"\nOutput: \"\"",
-        "dsa", "hard", "1 <= s.length, t.length <= 10^5",
-        ["Use sliding window with two pointers", "Track character counts needed vs. found"],
-        { javascript: "function minWindow(s, t) {\n  // Your code here\n  return '';\n}", python: "def min_window(s, t):\n    # Your code here\n    return ''", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nstring minWindow(string s, string t) {\n    return \"\";\n}", java: "class Solution {\n    public String minWindow(String s, String t) {\n        return \"\";\n    }\n}" },
-        [{ input: "\"ADOBECODEBANC\", \"ABC\"", expectedOutput: "\"BANC\"" }],
-        [{ input: "\"a\", \"aa\"", expectedOutput: "\"\"" }, { input: "\"a\", \"a\"", expectedOutput: "\"a\"" }]
-      ),
-    ]
-  },
-  web: {
-    easy: [
-      makeProblem(
-        "Parse Query Parameters",
-        "Problem Statement:\nWrite a function that takes a URL query string and returns an object with key-value pairs.\n\nInput Format:\n- A query string (without the leading '?')\n\nOutput Format:\n- An object/dictionary of key-value pairs\n\nExample 1:\nInput: \"name=John&age=30&city=NYC\"\nOutput: {name: \"John\", age: \"30\", city: \"NYC\"}\n\nExample 2:\nInput: \"q=hello+world&lang=en\"\nOutput: {q: \"hello+world\", lang: \"en\"}",
-        "web", "easy", "Input is a valid query string, keys/values contain alphanumeric and + characters",
-        ["Split by '&'", "Then split each pair by '='"],
-        { javascript: "function parseQuery(query) {\n  // Your code here\n  return {};\n}", python: "def parse_query(query):\n    # Your code here\n    return {}", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nmap<string,string> parseQuery(string query) {\n    return {};\n}", java: "class Solution {\n    public Map<String,String> parseQuery(String query) {\n        return new HashMap<>();\n    }\n}" },
-        [{ input: "\"name=John&age=30\"", expectedOutput: "{\"name\":\"John\",\"age\":\"30\"}" }],
-        [{ input: "\"a=1\"", expectedOutput: "{\"a\":\"1\"}" }]
-      ),
-    ],
-    medium: [
-      makeProblem(
-        "Debounce Function Implementation",
-        "Problem Statement:\nImplement a debounce function that delays invoking a callback until after 'wait' milliseconds have elapsed since the last time the debounced function was called.\n\nInput Format:\n- A callback function and wait time in ms\n\nOutput Format:\n- A debounced function\n\nExample:\nconst debounced = debounce(fn, 300);\ndebounced(); debounced(); debounced();\n// fn is called only once, 300ms after the last call",
-        "web", "medium", "wait >= 0",
-        ["Use setTimeout and clearTimeout", "Store the timer reference in a closure"],
-        { javascript: "function debounce(fn, wait) {\n  // Your code here\n}", python: "import threading\ndef debounce(fn, wait):\n    # Your code here\n    pass", cpp: "// Debounce concept is language-specific\n// Implement a timer-based wrapper", java: "// Use ScheduledExecutorService\nclass Debouncer {\n    // Your code here\n}" },
-        [{ input: "3 rapid calls, wait=300ms", expectedOutput: "fn called once after 300ms" }],
-        [{ input: "1 call, wait=100ms", expectedOutput: "fn called once after 100ms" }]
-      ),
-    ],
-    hard: [
-      makeProblem(
-        "Build a Virtual DOM Differ",
-        "Problem Statement:\nGiven two virtual DOM tree representations (nested objects with type, props, children), compute the minimal list of operations (CREATE, REMOVE, REPLACE, UPDATE_PROPS) needed to transform tree A into tree B.\n\nInput Format:\n- Two JSON objects representing virtual DOM trees\n\nOutput Format:\n- Array of patch operations\n\nExample:\nInput: A = {type:'div', children:[{type:'p'}]}, B = {type:'div', children:[{type:'span'}]}\nOutput: [{op:'REPLACE', path:[0], node:{type:'span'}}]",
-        "web", "hard", "Tree depth <= 20, max 1000 nodes",
-        ["Use recursive DFS", "Compare node types first, then props, then recurse into children"],
-        { javascript: "function diff(oldTree, newTree) {\n  // Your code here\n  return [];\n}", python: "def diff(old_tree, new_tree):\n    # Your code here\n    return []", cpp: "// Implement tree diffing with structs", java: "class Solution {\n    public List<Map<String,Object>> diff(Map oldTree, Map newTree) {\n        return new ArrayList<>();\n    }\n}" },
-        [{ input: "{type:'div',children:[{type:'p'}]}, {type:'div',children:[{type:'span'}]}", expectedOutput: "[{op:'REPLACE',path:[0]}]" }],
-        [{ input: "{type:'div'}, {type:'div'}", expectedOutput: "[]" }]
-      ),
-    ]
-  },
-  logic: {
-    easy: [
-      makeProblem(
-        "Digital Root Calculator",
-        "Problem Statement:\nFind the digital root of a non-negative integer. Repeatedly sum digits until a single digit remains.\n\nInput Format:\n- A non-negative integer n\n\nOutput Format:\n- Single digit (0-9)\n\nExample 1:\nInput: 9875\nOutput: 2\nExplanation: 9+8+7+5=29 → 2+9=11 → 1+1=2\n\nExample 2:\nInput: 0\nOutput: 0",
-        "logic", "easy", "0 <= n <= 10^18",
-        ["Can be solved with modular arithmetic", "Think about n % 9"],
-        { javascript: "function digitalRoot(n) {\n  // Your code here\n  return 0;\n}", python: "def digital_root(n):\n    # Your code here\n    return 0", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nint digitalRoot(long long n) {\n    return 0;\n}", java: "class Solution {\n    public int digitalRoot(long n) {\n        return 0;\n    }\n}" },
-        [{ input: "9875", expectedOutput: "2" }, { input: "0", expectedOutput: "0" }],
-        [{ input: "123456789", expectedOutput: "9" }, { input: "9", expectedOutput: "9" }]
-      ),
-    ],
-    medium: [
-      makeProblem(
-        "Valid Sudoku Checker",
-        "Problem Statement:\nDetermine if a 9x9 Sudoku board is valid. Only filled cells need to be validated. Each row, column, and 3x3 sub-box must contain digits 1-9 without repetition.\n\nInput Format:\n- 9x9 2D array (use '.' for empty cells)\n\nOutput Format:\n- Boolean (true/false)\n\nExample:\nInput: A valid partial board\nOutput: true",
-        "logic", "medium", "board is 9x9, cells are digits '1'-'9' or '.'",
-        ["Use sets to track seen numbers per row, column, and box", "Box index = (row/3)*3 + col/3"],
-        { javascript: "function isValidSudoku(board) {\n  // Your code here\n  return false;\n}", python: "def is_valid_sudoku(board):\n    # Your code here\n    return False", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nbool isValidSudoku(vector<vector<char>>& board) {\n    return false;\n}", java: "class Solution {\n    public boolean isValidSudoku(char[][] board) {\n        return false;\n    }\n}" },
-        [{ input: "valid board", expectedOutput: "true" }],
-        [{ input: "board with duplicate in row", expectedOutput: "false" }]
-      ),
-    ],
-    hard: [
-      makeProblem(
-        "N-Queens Solver",
-        "Problem Statement:\nPlace N queens on an N×N chessboard so that no two queens attack each other. Return all distinct solutions.\n\nInput Format:\n- Integer n\n\nOutput Format:\n- Array of solutions, each solution is an array of strings representing the board ('Q' for queen, '.' for empty)\n\nExample:\nInput: n = 4\nOutput: [[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"],[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]",
-        "logic", "hard", "1 <= n <= 9",
-        ["Use backtracking", "Track columns and diagonals under attack"],
-        { javascript: "function solveNQueens(n) {\n  // Your code here\n  return [];\n}", python: "def solve_n_queens(n):\n    # Your code here\n    return []", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nvector<vector<string>> solveNQueens(int n) {\n    return {};\n}", java: "class Solution {\n    public List<List<String>> solveNQueens(int n) {\n        return new ArrayList<>();\n    }\n}" },
-        [{ input: "4", expectedOutput: "2 solutions" }],
-        [{ input: "1", expectedOutput: "[[\"Q\"]]" }]
-      ),
-    ]
-  },
-  ai: {
-    easy: [
-      makeProblem(
-        "Moving Average from Data Stream",
-        "Problem Statement:\nImplement a class that computes the moving average of the last K elements from a stream of numbers.\n\nInput Format:\n- Initialize with window size K\n- Call next(val) with each new value\n\nOutput Format:\n- Return current moving average after each call\n\nExample:\nMovingAverage(3)\nnext(1) → 1.0\nnext(10) → 5.5\nnext(3) → 4.67\nnext(5) → 6.0",
-        "ai", "easy", "1 <= k <= 10^4, values are integers",
-        ["Use a queue/deque", "Maintain a running sum"],
-        { javascript: "class MovingAverage {\n  constructor(k) {\n    // Your code here\n  }\n  next(val) {\n    // Your code here\n    return 0;\n  }\n}", python: "class MovingAverage:\n    def __init__(self, k):\n        pass\n    def next(self, val):\n        return 0.0", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nclass MovingAverage {\npublic:\n    MovingAverage(int k) {}\n    double next(int val) { return 0.0; }\n};", java: "class MovingAverage {\n    public MovingAverage(int k) {}\n    public double next(int val) { return 0.0; }\n}" },
-        [{ input: "k=3, vals=[1,10,3,5]", expectedOutput: "[1.0,5.5,4.67,6.0]" }],
-        [{ input: "k=1, vals=[5,10]", expectedOutput: "[5.0,10.0]" }]
-      ),
-    ],
-    medium: [
-      makeProblem(
-        "K-Nearest Neighbors Classifier",
-        "Problem Statement:\nImplement a simple KNN classifier. Given labeled training points in 2D space and a query point, return the most common label among the K nearest training points (by Euclidean distance).\n\nInput Format:\n- Training data: array of [x, y, label]\n- Query point: [x, y]\n- K: integer\n\nOutput Format:\n- Predicted label (string)\n\nExample:\nInput: data=[[0,0,'A'],[1,1,'A'],[5,5,'B'],[6,6,'B']], query=[2,2], k=2\nOutput: 'A'",
-        "ai", "medium", "1 <= K <= training data size <= 10^4",
-        ["Compute Euclidean distance to all points", "Sort by distance, take top K, majority vote"],
-        { javascript: "function knn(data, query, k) {\n  // Your code here\n  return '';\n}", python: "def knn(data, query, k):\n    # Your code here\n    return ''", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nstring knn(vector<tuple<double,double,string>>& data, pair<double,double> query, int k) {\n    return \"\";\n}", java: "class Solution {\n    public String knn(double[][] data, String[] labels, double[] query, int k) {\n        return \"\";\n    }\n}" },
-        [{ input: "data=[[0,0,'A'],[1,1,'A'],[5,5,'B'],[6,6,'B']], query=[2,2], k=2", expectedOutput: "'A'" }],
-        [{ input: "data=[[0,0,'X']], query=[100,100], k=1", expectedOutput: "'X'" }]
-      ),
-    ],
-    hard: [
-      makeProblem(
-        "Matrix Chain Multiplication Optimizer",
-        "Problem Statement:\nGiven dimensions of N matrices in a chain, find the minimum number of scalar multiplications needed to multiply the chain. Matrix i has dimensions dims[i-1] x dims[i].\n\nInput Format:\n- Array of dimensions\n\nOutput Format:\n- Minimum number of multiplications\n\nExample:\nInput: dims = [10, 30, 5, 60]\nOutput: 4500\nExplanation: (A1×A2)×A3 = 10×30×5 + 10×5×60 = 1500+3000 = 4500",
-        "ai", "hard", "2 <= dims.length <= 100, 1 <= dims[i] <= 500",
-        ["Classic DP problem", "dp[i][j] = min cost to multiply matrices i through j"],
-        { javascript: "function matrixChainOrder(dims) {\n  // Your code here\n  return 0;\n}", python: "def matrix_chain_order(dims):\n    # Your code here\n    return 0", cpp: "#include<bits/stdc++.h>\nusing namespace std;\nint matrixChainOrder(vector<int>& dims) {\n    return 0;\n}", java: "class Solution {\n    public int matrixChainOrder(int[] dims) {\n        return 0;\n    }\n}" },
-        [{ input: "[10,30,5,60]", expectedOutput: "4500" }],
-        [{ input: "[40,20,30,10,30]", expectedOutput: "26000" }]
-      ),
-    ]
-  }
+// ──────────────────────────────────────────────────────────────────────────────
+// Problem builder — compact helper to cut down on boilerplate
+// ──────────────────────────────────────────────────────────────────────────────
+type Problem = {
+  title: string;
+  description: string;
+  category: string;
+  difficulty: string;
+  constraints: string;
+  hints: string[];
+  starterCode: Record<string, string>;
+  testCases: { input: string; expectedOutput: string }[];
+  hiddenTestCases: { input: string; expectedOutput: string }[];
 };
 
-function getFallbackProblems(category: string, difficulty: string): any[] {
-  return fallbackProblems[category]?.[difficulty] || fallbackProblems["dsa"]?.[difficulty] || fallbackProblems["dsa"]?.["easy"] || [];
+function p(
+  title: string,
+  description: string,
+  constraints: string,
+  hints: string[],
+  fnName: string,
+  testCases: { input: string; expectedOutput: string }[],
+  hiddenTestCases: { input: string; expectedOutput: string }[],
+): Omit<Problem, "category" | "difficulty"> {
+  const starterCode = {
+    javascript: `function ${fnName}(input) {\n  // Write your solution here\n  return null;\n}`,
+    python: `def ${fnName.replace(/([A-Z])/g, "_$1").toLowerCase()}(input):\n    # Write your solution here\n    pass`,
+    cpp: `#include<bits/stdc++.h>\nusing namespace std;\n\nauto ${fnName}(/* params */) {\n    // Write your solution here\n    return 0;\n}`,
+    java: `class Solution {\n    public Object ${fnName}(/* params */) {\n        // Write your solution here\n        return null;\n    }\n}`,
+    c: `#include <stdio.h>\n\nint ${fnName}(/* params */) {\n    // Write your solution here\n    return 0;\n}`,
+  };
+  return { title, description, constraints, hints, starterCode, testCases, hiddenTestCases };
 }
 
-serve(async (req) => {
+// Build 10 tough interview-grade problems for a given domain.
+// Each domain returns ONE list — difficulty is set when serving.
+const PROBLEM_BANK: Record<string, ReturnType<typeof p>[]> = {
+  dsa: [
+    p("Median of Two Sorted Arrays","Given two sorted arrays nums1 and nums2 of size m and n, return the median of the two arrays. The runtime must be O(log(m+n)).","0 <= m,n <= 1000\n-10^6 <= nums[i] <= 10^6",["Binary search on the smaller array","Partition both arrays so left halves contain (m+n+1)/2 elements"],"findMedianSortedArrays",[{input:"[1,3], [2]",expectedOutput:"2.0"},{input:"[1,2], [3,4]",expectedOutput:"2.5"}],[{input:"[], [1]",expectedOutput:"1.0"},{input:"[1,2,3,4,5], [6,7,8,9,10]",expectedOutput:"5.5"}]),
+    p("Trapping Rain Water","Given n non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.","1 <= n <= 2*10^4\n0 <= height[i] <= 10^5",["Two pointers from both ends","Track maxLeft and maxRight"],"trap",[{input:"[0,1,0,2,1,0,1,3,2,1,2,1]",expectedOutput:"6"},{input:"[4,2,0,3,2,5]",expectedOutput:"9"}],[{input:"[1,0,1]",expectedOutput:"1"},{input:"[5,4,1,2]",expectedOutput:"1"}]),
+    p("Sliding Window Maximum","Given an array nums and window size k, return the max of each sliding window.","1 <= k <= nums.length <= 10^5",["Use a monotonic deque storing indices","Pop smaller elements from the back"],"maxSlidingWindow",[{input:"[1,3,-1,-3,5,3,6,7], 3",expectedOutput:"[3,3,5,5,6,7]"}],[{input:"[1], 1",expectedOutput:"[1]"},{input:"[9,11], 2",expectedOutput:"[11]"}]),
+    p("Largest Rectangle in Histogram","Given heights of bars, find the area of the largest rectangle in the histogram.","1 <= heights.length <= 10^5\n0 <= heights[i] <= 10^4",["Use a monotonic increasing stack of indices","On pop, width = i - stack.top - 1"],"largestRectangleArea",[{input:"[2,1,5,6,2,3]",expectedOutput:"10"},{input:"[2,4]",expectedOutput:"4"}],[{input:"[1,1,1,1]",expectedOutput:"4"},{input:"[5]",expectedOutput:"5"}]),
+    p("Word Ladder","Given beginWord, endWord and wordList, return shortest transformation length (one letter at a time, each intermediate word must exist in list).","1 <= words <= 5000\n1 <= word length <= 10",["BFS over word graph","Use intermediate patterns like h*t to bucket neighbours"],"ladderLength",[{input:'"hit","cog",["hot","dot","dog","lot","log","cog"]',expectedOutput:"5"}],[{input:'"hit","cog",["hot","dot","dog","lot","log"]',expectedOutput:"0"}]),
+    p("LRU Cache","Design a Least Recently Used cache supporting get and put in O(1).","1 <= capacity <= 3000\n2 * 10^5 ops",["HashMap + doubly linked list","On access, move the node to front"],"LRUCache",[{input:"capacity=2; put(1,1); put(2,2); get(1); put(3,3); get(2)",expectedOutput:"1, -1"}],[{input:"capacity=1; put(1,1); put(2,2); get(1)",expectedOutput:"-1"}]),
+    p("Edit Distance","Given two strings word1 and word2, return the minimum operations (insert/delete/replace) to convert word1 into word2.","0 <= len <= 500",["DP table dp[i][j] = ops to convert word1[..i] to word2[..j]","Base cases: empty strings"],"minDistance",[{input:'"horse","ros"',expectedOutput:"3"},{input:'"intention","execution"',expectedOutput:"5"}],[{input:'"","abc"',expectedOutput:"3"},{input:'"abc","abc"',expectedOutput:"0"}]),
+    p("Serialize and Deserialize Binary Tree","Design an algorithm to serialize a binary tree to string and deserialize it back.","-1000 <= Node.val <= 1000\n0 <= nodes <= 10^4",["Use preorder traversal with null markers","Use a queue when deserializing"],"serialize",[{input:"[1,2,3,null,null,4,5]",expectedOutput:'"1,2,3,#,#,4,5"'}],[{input:"[]",expectedOutput:'"#"'}]),
+    p("Find Minimum in Rotated Sorted Array II","A sorted array (with duplicates) is rotated. Find the minimum element.","1 <= n <= 5000",["Modified binary search","When mid==right, shrink right by 1"],"findMin",[{input:"[1,3,5]",expectedOutput:"1"},{input:"[2,2,2,0,1]",expectedOutput:"0"}],[{input:"[10,1,10,10,10]",expectedOutput:"1"}]),
+    p("Maximum Profit in Job Scheduling","Given n jobs with start, end and profit, return max profit such that no two chosen jobs overlap.","1 <= n <= 5*10^4",["Sort by end time","DP + binary search for last non-conflicting job"],"jobScheduling",[{input:"[1,2,3,3], [3,4,5,6], [50,10,40,70]",expectedOutput:"120"}],[{input:"[1], [2], [5]",expectedOutput:"5"}]),
+  ],
+  arrays: [
+    p("Subarray Sum Equals K","Given an integer array nums and an integer k, return the total number of contiguous subarrays whose sum equals k.","1 <= n <= 2*10^4\n-1000 <= nums[i] <= 1000",["Prefix sum + hashmap","Count occurrences of (prefix - k)"],"subarraySum",[{input:"[1,1,1], 2",expectedOutput:"2"},{input:"[1,2,3], 3",expectedOutput:"2"}],[{input:"[1], 0",expectedOutput:"0"},{input:"[-1,-1,1], 0",expectedOutput:"1"}]),
+    p("Minimum Window Substring","Given strings s and t, return the smallest window in s containing all characters of t.","1 <= |s|,|t| <= 10^5",["Sliding window with char counts","Shrink window when valid"],"minWindow",[{input:'"ADOBECODEBANC","ABC"',expectedOutput:'"BANC"'}],[{input:'"a","aa"',expectedOutput:'""'}]),
+    p("Longest Substring Without Repeating Characters","Find the length of the longest substring without repeating characters.","0 <= |s| <= 5*10^4",["Sliding window with set/map","Move left pointer past duplicate"],"lengthOfLongestSubstring",[{input:'"abcabcbb"',expectedOutput:"3"},{input:'"pwwkew"',expectedOutput:"3"}],[{input:'""',expectedOutput:"0"},{input:'"au"',expectedOutput:"2"}]),
+    p("Maximum Subarray Product","Find the contiguous subarray with the largest product.","1 <= n <= 2*10^4",["Track current max AND min (negatives flip)","Reset on zero"],"maxProduct",[{input:"[2,3,-2,4]",expectedOutput:"6"},{input:"[-2,0,-1]",expectedOutput:"0"}],[{input:"[-2,3,-4]",expectedOutput:"24"}]),
+    p("Container With Most Water","Given heights, find two lines forming a container with the most water.","2 <= n <= 10^5",["Two pointers from both ends","Move the smaller height inward"],"maxArea",[{input:"[1,8,6,2,5,4,8,3,7]",expectedOutput:"49"}],[{input:"[1,1]",expectedOutput:"1"}]),
+    p("3Sum","Find all unique triplets in nums that sum to 0.","3 <= n <= 3000",["Sort, fix first; two pointers for the rest","Skip duplicates"],"threeSum",[{input:"[-1,0,1,2,-1,-4]",expectedOutput:"[[-1,-1,2],[-1,0,1]]"}],[{input:"[0,0,0]",expectedOutput:"[[0,0,0]]"}]),
+    p("Next Permutation","Rearrange numbers into the lexicographically next greater permutation.","1 <= n <= 100",["Find first decreasing from right","Swap with smallest larger; reverse suffix"],"nextPermutation",[{input:"[1,2,3]",expectedOutput:"[1,3,2]"},{input:"[3,2,1]",expectedOutput:"[1,2,3]"}],[{input:"[1,1,5]",expectedOutput:"[1,5,1]"}]),
+    p("Spiral Matrix","Return all elements of an m x n matrix in spiral order.","1 <= m,n <= 10",["Maintain four boundaries","Shrink each after traversing"],"spiralOrder",[{input:"[[1,2,3],[4,5,6],[7,8,9]]",expectedOutput:"[1,2,3,6,9,8,7,4,5]"}],[{input:"[[1]]",expectedOutput:"[1]"}]),
+    p("First Missing Positive","Find the smallest positive integer missing from an unsorted array in O(n) time, O(1) extra space.","1 <= n <= 10^5",["Place each number at index = value-1","Linear scan to find mismatch"],"firstMissingPositive",[{input:"[1,2,0]",expectedOutput:"3"},{input:"[3,4,-1,1]",expectedOutput:"2"}],[{input:"[7,8,9,11,12]",expectedOutput:"1"}]),
+    p("Longest Consecutive Sequence","Find the length of the longest consecutive elements sequence in O(n).","0 <= n <= 10^5",["Put nums in a set","For each num that has no num-1, walk forward"],"longestConsecutive",[{input:"[100,4,200,1,3,2]",expectedOutput:"4"}],[{input:"[0,3,7,2,5,8,4,6,0,1]",expectedOutput:"9"}]),
+  ],
+  linkedlist: [
+    p("Reverse Nodes in k-Group","Given a linked list, reverse the nodes of the list k at a time and return the modified list.","1 <= k <= n <= 5000",["Count k nodes; reverse if enough remain","Recurse on the rest"],"reverseKGroup",[{input:"[1,2,3,4,5], 2",expectedOutput:"[2,1,4,3,5]"},{input:"[1,2,3,4,5], 3",expectedOutput:"[3,2,1,4,5]"}],[{input:"[1], 1",expectedOutput:"[1]"}]),
+    p("Merge K Sorted Lists","Merge k sorted linked lists into one sorted list.","0 <= k <= 10^4\n0 <= n <= 500",["Min-heap with one node per list","Or divide-and-conquer merging"],"mergeKLists",[{input:"[[1,4,5],[1,3,4],[2,6]]",expectedOutput:"[1,1,2,3,4,4,5,6]"}],[{input:"[]",expectedOutput:"[]"}]),
+    p("Copy List with Random Pointer","Deep copy a linked list where each node has a random pointer.","0 <= n <= 1000",["Interleave copy nodes","Then split into two lists"],"copyRandomList",[{input:"[[7,null],[13,0],[11,4],[10,2],[1,0]]",expectedOutput:"deep copy"}],[{input:"[]",expectedOutput:"[]"}]),
+    p("LFU Cache","Design a Least Frequently Used cache with O(1) get and put.","1 <= capacity <= 10^4",["Map key->node, freq->doubly linked list","Track minFreq"],"LFUCache",[{input:"capacity=2; put(1,1); put(2,2); get(1); put(3,3); get(2)",expectedOutput:"1, -1"}],[{input:"capacity=0; put(0,0); get(0)",expectedOutput:"-1"}]),
+    p("Reorder List","Reorder list L0→L1→…→Ln-1→Ln to L0→Ln→L1→Ln-1→L2→Ln-2…","1 <= n <= 5*10^4",["Find mid, reverse second half, merge","Use slow/fast pointers"],"reorderList",[{input:"[1,2,3,4]",expectedOutput:"[1,4,2,3]"},{input:"[1,2,3,4,5]",expectedOutput:"[1,5,2,4,3]"}],[{input:"[1]",expectedOutput:"[1]"}]),
+    p("Linked List Cycle II","Given a linked list, return the node where the cycle begins, or null if no cycle.","0 <= n <= 10^4",["Floyd's tortoise and hare","Reset one pointer to head, advance both by 1"],"detectCycle",[{input:"[3,2,0,-4], pos=1",expectedOutput:"node at index 1"}],[{input:"[1], pos=-1",expectedOutput:"null"}]),
+    p("Add Two Numbers II","Two non-empty linked lists represent non-negative integers. Most significant digit comes first. Return their sum as a linked list.","1 <= n <= 100",["Use stacks to reverse digit order","Build result with carry"],"addTwoNumbers",[{input:"[7,2,4,3], [5,6,4]",expectedOutput:"[7,8,0,7]"}],[{input:"[0], [0]",expectedOutput:"[0]"}]),
+    p("Flatten a Multilevel Doubly Linked List","Each node has next, prev and child pointers. Flatten it into a single-level doubly linked list.","0 <= n <= 1000",["DFS with stack","Splice child list before next"],"flatten",[{input:"[1,2,3,4,5,6,null,null,null,7,8,9,10]",expectedOutput:"[1,2,3,7,8,11,12,9,10,4,5,6]"}],[{input:"[]",expectedOutput:"[]"}]),
+    p("Sort List","Sort a linked list in O(n log n) time and O(1) memory.","0 <= n <= 5*10^4",["Bottom-up merge sort","Find length, then merge in passes of 1,2,4..."],"sortList",[{input:"[4,2,1,3]",expectedOutput:"[1,2,3,4]"},{input:"[-1,5,3,4,0]",expectedOutput:"[-1,0,3,4,5]"}],[{input:"[]",expectedOutput:"[]"}]),
+    p("Remove N-th Node From End","Remove the n-th node from the end of the list and return its head.","1 <= n <= length",["Two pointers gap of n+1","Use a dummy node for edge cases"],"removeNthFromEnd",[{input:"[1,2,3,4,5], 2",expectedOutput:"[1,2,3,5]"}],[{input:"[1], 1",expectedOutput:"[]"}]),
+  ],
+  trees: [
+    p("Binary Tree Maximum Path Sum","Find the maximum path sum in a binary tree (path can start and end at any nodes).","1 <= n <= 3*10^4\n-1000 <= val <= 1000",["DFS returning best one-side gain","Update global max with left+root+right"],"maxPathSum",[{input:"[1,2,3]",expectedOutput:"6"},{input:"[-10,9,20,null,null,15,7]",expectedOutput:"42"}],[{input:"[-3]",expectedOutput:"-3"}]),
+    p("Lowest Common Ancestor of a Binary Tree","Given a binary tree, find the LCA of two given nodes.","2 <= n <= 10^5",["Recursive: return non-null on both sides","Or path comparison"],"lowestCommonAncestor",[{input:"[3,5,1,6,2,0,8,null,null,7,4], 5, 1",expectedOutput:"3"}],[{input:"[1,2], 1, 2",expectedOutput:"1"}]),
+    p("Serialize and Deserialize BST","Design a compact serialization for a BST.","0 <= n <= 10^4",["Preorder is enough for BST","Use bounds in deserialize"],"serialize",[{input:"[2,1,3]",expectedOutput:'"2,1,3"'}],[{input:"[]",expectedOutput:'""'}]),
+    p("Recover Binary Search Tree","Two nodes of a BST were swapped by mistake. Recover it without changing structure.","2 <= n <= 1000",["Inorder traversal finds two misordered pairs","Track first and second swap candidates"],"recoverTree",[{input:"[1,3,null,null,2]",expectedOutput:"[3,1,null,null,2]"}],[{input:"[3,1,4,null,null,2]",expectedOutput:"[2,1,4,null,null,3]"}]),
+    p("Vertical Order Traversal","Return vertical order traversal: left to right by column, top to bottom by row.","1 <= n <= 1000",["BFS with (col, row, val)","Sort by col, then row, then val"],"verticalTraversal",[{input:"[3,9,20,null,null,15,7]",expectedOutput:"[[9],[3,15],[20],[7]]"}],[{input:"[1]",expectedOutput:"[[1]]"}]),
+    p("Binary Tree Cameras","Install minimum cameras to monitor all nodes (each camera monitors itself, parent, immediate children).","1 <= n <= 1000",["Greedy DFS post-order","States: needs camera / has camera / covered"],"minCameraCover",[{input:"[0,0,null,0,0]",expectedOutput:"1"}],[{input:"[0,0,null,0,null,0,null,null,0]",expectedOutput:"2"}]),
+    p("Count Complete Tree Nodes","Count nodes in a complete binary tree in better than O(n).","0 <= n <= 5*10^4",["Compare left and right depths","Skip an entire subtree using formula 2^h - 1"],"countNodes",[{input:"[1,2,3,4,5,6]",expectedOutput:"6"}],[{input:"[]",expectedOutput:"0"}]),
+    p("All Nodes Distance K in Binary Tree","Return all nodes at distance K from a target node.","1 <= n <= 500",["Convert tree to graph, BFS","Or DFS with parent links"],"distanceK",[{input:"[3,5,1,6,2,0,8,null,null,7,4], 5, 2",expectedOutput:"[7,4,1]"}],[{input:"[1], 1, 3",expectedOutput:"[]"}]),
+    p("Construct Binary Tree from Preorder and Inorder","Given preorder and inorder traversals, build the tree.","1 <= n <= 3000",["Root is preorder[0]","Index map for inorder gives split"],"buildTree",[{input:"[3,9,20,15,7], [9,3,15,20,7]",expectedOutput:"[3,9,20,null,null,15,7]"}],[{input:"[-1], [-1]",expectedOutput:"[-1]"}]),
+    p("Binary Tree Right Side View","Return the values you'd see from the right side, top to bottom.","0 <= n <= 100",["BFS, take last node per level","Or DFS visiting right first"],"rightSideView",[{input:"[1,2,3,null,5,null,4]",expectedOutput:"[1,3,4]"}],[{input:"[]",expectedOutput:"[]"}]),
+  ],
+  graphs: [
+    p("Network Delay Time","K servers, travel times. Return the time it takes for all nodes to receive a signal from k.","1 <= n <= 100\n1 <= edges <= 6000",["Dijkstra from k","Answer is max distance, or -1 if unreachable"],"networkDelayTime",[{input:"[[2,1,1],[2,3,1],[3,4,1]], 4, 2",expectedOutput:"2"}],[{input:"[[1,2,1]], 2, 2",expectedOutput:"-1"}]),
+    p("Cheapest Flights Within K Stops","Find cheapest flight from src to dst with at most K stops.","1 <= n <= 100\n0 <= K <= n",["Bellman-Ford limited to K+1 iterations","Or BFS with state (node, stops)"],"findCheapestPrice",[{input:"4 cities, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 1",expectedOutput:"200"}],[{input:"3 cities, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 0",expectedOutput:"500"}]),
+    p("Course Schedule II","n courses with prerequisites. Return any valid order or empty if impossible.","1 <= n <= 2000",["Topological sort (Kahn's BFS)","Detect cycle if order length < n"],"findOrder",[{input:"2, [[1,0]]",expectedOutput:"[0,1]"},{input:"4, [[1,0],[2,0],[3,1],[3,2]]",expectedOutput:"[0,1,2,3]"}],[{input:"1, []",expectedOutput:"[0]"}]),
+    p("Number of Islands","Count islands in a 2D grid.","1 <= m,n <= 300",["DFS or BFS from each unvisited '1'","Mark visited"],"numIslands",[{input:'[["1","1","0"],["0","1","0"],["0","0","1"]]',expectedOutput:"2"}],[{input:'[["0"]]',expectedOutput:"0"}]),
+    p("Word Ladder II","Return all shortest transformation sequences from beginWord to endWord.","1 <= words <= 5000",["BFS to compute distances","Then DFS to enumerate paths"],"findLadders",[{input:'"hit","cog",["hot","dot","dog","lot","log","cog"]',expectedOutput:'2 paths length 5'}],[{input:'"hit","cog",["hot"]',expectedOutput:"[]"}]),
+    p("Minimum Spanning Tree (Kruskal)","Given a connected weighted undirected graph, return the MST weight.","1 <= n <= 1000",["Sort edges, union-find","Add edge if endpoints in different sets"],"mstWeight",[{input:"4, [[0,1,1],[1,2,2],[0,2,4],[2,3,3]]",expectedOutput:"6"}],[{input:"2, [[0,1,5]]",expectedOutput:"5"}]),
+    p("Critical Connections in a Network","Find all bridges in an undirected graph.","1 <= n <= 10^5",["Tarjan's bridge-finding (low-link values)","Edge is bridge if low[v] > disc[u]"],"criticalConnections",[{input:"4, [[0,1],[1,2],[2,0],[1,3]]",expectedOutput:"[[1,3]]"}],[{input:"2, [[0,1]]",expectedOutput:"[[0,1]]"}]),
+    p("Alien Dictionary","Derive a valid alphabet order from a sorted list of words in alien language.","1 <= words <= 100",["Build graph from adjacent word differences","Topological sort"],"alienOrder",[{input:'["wrt","wrf","er","ett","rftt"]',expectedOutput:'"wertf"'}],[{input:'["z","x"]',expectedOutput:'"zx"'}]),
+    p("Reconstruct Itinerary","Given airline tickets, reconstruct itinerary in order. Start from JFK; use smallest lexical at ties.","1 <= tickets <= 300",["Hierholzer's algorithm for Eulerian path","Use a min-heap per node"],"findItinerary",[{input:'[["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]',expectedOutput:'["JFK","MUC","LHR","SFO","SJC"]'}],[{input:'[["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]',expectedOutput:'["JFK","NRT","JFK","KUL"]'}]),
+    p("Number of Connected Components","Given n nodes and edges in undirected graph, return number of connected components.","1 <= n <= 2000",["Union-find or DFS","Count root reductions"],"countComponents",[{input:"5, [[0,1],[1,2],[3,4]]",expectedOutput:"2"}],[{input:"5, []",expectedOutput:"5"}]),
+  ],
+  dp: [
+    p("Longest Increasing Subsequence","Find the length of the LIS in O(n log n).","1 <= n <= 2500",["Patience sorting; binary search","Maintain tails array"],"lengthOfLIS",[{input:"[10,9,2,5,3,7,101,18]",expectedOutput:"4"}],[{input:"[0,1,0,3,2,3]",expectedOutput:"4"}]),
+    p("0/1 Knapsack","Given weights, values and capacity W, maximise total value taking each item at most once.","1 <= n,W <= 1000",["dp[i][w] = max(skip, take if w>=wi)","Optimise to 1D iterating w from high to low"],"knapsack",[{input:"3, [1,3,4], [15,20,30], 4",expectedOutput:"35"}],[{input:"1, [10], [100], 5",expectedOutput:"0"}]),
+    p("Edit Distance","Convert word1 to word2 using minimum insert/delete/replace.","0 <= len <= 500",["2D DP with 1+min on edits","Base case: empty strings"],"minDistance",[{input:'"horse","ros"',expectedOutput:"3"}],[{input:'"abc","abc"',expectedOutput:"0"}]),
+    p("Burst Balloons","Burst balloons to maximise coins. Coin = nums[l]*nums[i]*nums[r] using neighbours after bursts.","1 <= n <= 300",["Interval DP, last balloon burst","dp[l][r] = max over i in (l,r) of dp[l][i]+dp[i][r]+nums[l]*nums[i]*nums[r]"],"maxCoins",[{input:"[3,1,5,8]",expectedOutput:"167"}],[{input:"[1,5]",expectedOutput:"10"}]),
+    p("Distinct Subsequences","Number of distinct subsequences of s equal to t.","1 <= |s|,|t| <= 1000",["dp[i][j] = dp[i-1][j-1] (if match) + dp[i-1][j]","Modulo if asked"],"numDistinct",[{input:'"rabbbit","rabbit"',expectedOutput:"3"}],[{input:'"abc","abc"',expectedOutput:"1"}]),
+    p("Palindrome Partitioning II","Minimum cuts to partition s into palindromes.","1 <= |s| <= 2000",["Precompute isPalin[i][j]","cuts[i] = min over j of cuts[j-1]+1"],"minCut",[{input:'"aab"',expectedOutput:"1"}],[{input:'"a"',expectedOutput:"0"}]),
+    p("Best Time to Buy and Sell Stock IV","With at most k transactions, find max profit.","1 <= n <= 1000\n0 <= k <= 100",["dp[t][i] = max(dp[t][i-1], price[i]+best)","Track best = dp[t-1][j]-price[j]"],"maxProfit",[{input:"2, [2,4,1]",expectedOutput:"2"}],[{input:"2, [3,2,6,5,0,3]",expectedOutput:"7"}]),
+    p("Regular Expression Matching","Implement regex matching with '.' and '*'.","1 <= |s|,|p| <= 20",["dp[i][j] true if s[..i] matches p[..j]","Handle '*' as zero or more"],"isMatch",[{input:'"aa","a*"',expectedOutput:"true"}],[{input:'"mississippi","mis*is*p*."',expectedOutput:"false"}]),
+    p("Decode Ways II","Count decodings of a digit string with '*' as wildcard for 1-9.","1 <= |s| <= 10^5",["DP with cases for digit/star","Mod 10^9+7"],"numDecodings",[{input:'"*"',expectedOutput:"9"},{input:'"1*"',expectedOutput:"18"}],[{input:'"2*"',expectedOutput:"15"}]),
+    p("Maximal Square","Find largest square containing only 1s in a binary matrix; return its area.","1 <= m,n <= 300",["dp[i][j] = 1+min(top,left,diag) if cell is '1'","Track max edge"],"maximalSquare",[{input:'[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]',expectedOutput:"4"}],[{input:'[["0"]]',expectedOutput:"0"}]),
+  ],
+  greedy: [
+    p("Jump Game II","Minimum jumps to reach last index.","1 <= n <= 10^4",["BFS-like greedy","Track current end and farthest"],"jump",[{input:"[2,3,1,1,4]",expectedOutput:"2"}],[{input:"[1,2]",expectedOutput:"1"}]),
+    p("Gas Station","Determine starting gas station index that lets you complete the circuit.","1 <= n <= 10^5",["If total gas < total cost: -1","Reset start when tank goes negative"],"canCompleteCircuit",[{input:"[1,2,3,4,5], [3,4,5,1,2]",expectedOutput:"3"}],[{input:"[2,3,4], [3,4,3]",expectedOutput:"-1"}]),
+    p("Task Scheduler","Cool-down n between same tasks. Return least intervals.","1 <= tasks.length <= 10^4\n0 <= n <= 100",["Most frequent task drives schedule","Formula (max-1)*(n+1) + countOfMax"],"leastInterval",[{input:'["A","A","A","B","B","B"], 2',expectedOutput:"8"}],[{input:'["A","A","A"], 0',expectedOutput:"3"}]),
+    p("Minimum Number of Arrows","Burst all balloons with minimum arrows; balloons given as intervals.","1 <= n <= 10^5",["Sort by end","Shoot at end of overlap"],"findMinArrowShots",[{input:"[[10,16],[2,8],[1,6],[7,12]]",expectedOutput:"2"}],[{input:"[[1,2]]",expectedOutput:"1"}]),
+    p("Non-overlapping Intervals","Min intervals to remove so the rest don't overlap.","1 <= n <= 10^5",["Sort by end, count keeps","Answer = n - keeps"],"eraseOverlapIntervals",[{input:"[[1,2],[2,3],[3,4],[1,3]]",expectedOutput:"1"}],[{input:"[[1,2],[1,2],[1,2]]",expectedOutput:"2"}]),
+    p("Candy","Children with ratings get candies; higher rated gets more than neighbours.","1 <= n <= 2*10^4",["Two passes left and right","Take max of two arrays"],"candy",[{input:"[1,0,2]",expectedOutput:"5"}],[{input:"[1,2,2]",expectedOutput:"4"}]),
+    p("Reorganize String","Rearrange string so no two adjacent chars are equal, or return ''.","1 <= |s| <= 500",["Max-heap by frequency","Pop top two each round"],"reorganizeString",[{input:'"aab"',expectedOutput:'"aba"'}],[{input:'"aaab"',expectedOutput:'""'}]),
+    p("Partition Labels","Split s so each letter appears in at most one part. Return part lengths.","1 <= |s| <= 500",["Last index of each char","Extend window to last index"],"partitionLabels",[{input:'"ababcbacadefegdehijhklij"',expectedOutput:"[9,7,8]"}],[{input:'"a"',expectedOutput:"[1]"}]),
+    p("Queue Reconstruction by Height","Given (h, k) pairs reconstruct the queue.","1 <= n <= 2000",["Sort by h desc, k asc","Insert at index k"],"reconstructQueue",[{input:"[[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]",expectedOutput:"[[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]"}],[{input:"[[6,0]]",expectedOutput:"[[6,0]]"}]),
+    p("Boats to Save People","Each boat carries at most 2 people; total weight <= limit. Min boats?","1 <= n <= 5*10^4",["Sort, two pointers","Pair lightest with heaviest if possible"],"numRescueBoats",[{input:"[3,2,2,1], 3",expectedOutput:"3"}],[{input:"[3,5,3,4], 5",expectedOutput:"4"}]),
+  ],
+  recursion: [
+    p("N-Queens","Return all distinct N-Queens solutions.","1 <= n <= 9",["Backtracking col by col","Track cols, diag1, diag2"],"solveNQueens",[{input:"4",expectedOutput:"2 solutions"}],[{input:"1",expectedOutput:'[["Q"]]'}]),
+    p("Sudoku Solver","Solve a 9x9 Sudoku in place.","Board is 9x9",["Backtracking, fill empty cells","Track row/col/box sets"],"solveSudoku",[{input:"valid puzzle",expectedOutput:"solved board"}],[{input:"another puzzle",expectedOutput:"solved board"}]),
+    p("Word Search II","Given board and words, return all words found in the board.","1 <= words <= 3*10^4",["Build a Trie of words","DFS with pruning when no Trie node"],"findWords",[{input:'board, ["oath","pea","eat","rain"]',expectedOutput:'["oath","eat"]'}],[{input:'board, ["abcb"]',expectedOutput:"[]"}]),
+    p("Permutations II","Return all unique permutations of a number array (with duplicates).","1 <= n <= 8",["Sort, then skip used duplicates","Backtracking"],"permuteUnique",[{input:"[1,1,2]",expectedOutput:"[[1,1,2],[1,2,1],[2,1,1]]"}],[{input:"[1,2,3]",expectedOutput:"6 perms"}]),
+    p("Combination Sum","Find all unique combinations summing to target (numbers may repeat).","1 <= candidates <= 30",["Backtracking, advance index when reused","Sort to enable early stop"],"combinationSum",[{input:"[2,3,6,7], 7",expectedOutput:"[[2,2,3],[7]]"}],[{input:"[2,3,5], 8",expectedOutput:"[[2,2,2,2],[2,3,3],[3,5]]"}]),
+    p("Generate Parentheses","Generate all valid parenthesis strings of n pairs.","1 <= n <= 8",["Backtrack with open/close counts","Add '(' if open<n; add ')' if close<open"],"generateParenthesis",[{input:"3",expectedOutput:'["((()))","(()())","(())()","()(())","()()()"]'}],[{input:"1",expectedOutput:'["()"]'}]),
+    p("Restore IP Addresses","All possible valid IPs from a digit string.","0 <= |s| <= 20",["Backtrack with 4 segments","Each segment 0-255 and no leading zero"],"restoreIpAddresses",[{input:'"25525511135"',expectedOutput:'["255.255.11.135","255.255.111.35"]'}],[{input:'"0000"',expectedOutput:'["0.0.0.0"]'}]),
+    p("Letter Combinations of a Phone Number","All letter combinations a phone number could represent.","0 <= |digits| <= 4",["Map digit->letters","Backtracking"],"letterCombinations",[{input:'"23"',expectedOutput:'["ad","ae","af","bd","be","bf","cd","ce","cf"]'}],[{input:'""',expectedOutput:"[]"}]),
+    p("Palindrome Partitioning","Return all palindrome partitionings of a string.","1 <= |s| <= 16",["Backtracking with isPalin check","Memoise palindrome checks"],"partition",[{input:'"aab"',expectedOutput:'[["a","a","b"],["aa","b"]]'}],[{input:'"a"',expectedOutput:'[["a"]]'}]),
+    p("Word Break II","Return all sentences split with words from dict.","1 <= |s| <= 20",["Backtracking + memoisation","Map prefix-> list of sentences"],"wordBreak",[{input:'"catsanddog", ["cat","cats","and","sand","dog"]',expectedOutput:'["cats and dog","cat sand dog"]'}],[{input:'"a", ["a"]',expectedOutput:'["a"]'}]),
+  ],
+  math: [
+    p("Pow(x, n)","Compute x raised to integer power n in O(log n).","-100 < x < 100\n-2^31 <= n <= 2^31-1",["Fast exponentiation","Handle negative n carefully"],"myPow",[{input:"2.0, 10",expectedOutput:"1024.0"},{input:"2.0, -2",expectedOutput:"0.25"}],[{input:"1.0, 0",expectedOutput:"1.0"}]),
+    p("Count Primes","Count primes less than n.","0 <= n <= 5*10^6",["Sieve of Eratosthenes","Mark multiples false"],"countPrimes",[{input:"10",expectedOutput:"4"}],[{input:"0",expectedOutput:"0"}]),
+    p("Excel Sheet Column Number","Convert Excel column title (A, B, ..., AA) to number.","1 <= len <= 7",["Base-26 with no zero","Multiply running by 26 each step"],"titleToNumber",[{input:'"AB"',expectedOutput:"28"}],[{input:'"ZY"',expectedOutput:"701"}]),
+    p("Permutation Sequence","Find the k-th permutation of [1..n].","1 <= n <= 9",["Use factorials to pick digits","Adjust k = k-1"],"getPermutation",[{input:"3, 3",expectedOutput:'"213"'}],[{input:"4, 9",expectedOutput:'"2314"'}]),
+    p("Fraction to Recurring Decimal","Return the fraction as a string with repeating part in parentheses.","-2^31 <= n,d <= 2^31-1, d!=0",["Long division with remainder map","Detect cycle on repeated remainder"],"fractionToDecimal",[{input:"1, 2",expectedOutput:'"0.5"'},{input:"2, 3",expectedOutput:'"0.(6)"'}],[{input:"4, 333",expectedOutput:'"0.(012)"'}]),
+    p("Largest Number","Concatenate non-negative integers to form the largest number.","1 <= n <= 100",["Custom comparator a+b vs b+a","Handle all-zero case"],"largestNumber",[{input:"[3,30,34,5,9]",expectedOutput:'"9534330"'}],[{input:"[0,0]",expectedOutput:'"0"'}]),
+    p("Integer to English Words","Convert non-negative integer to its English words representation.","0 <= num <= 2^31-1",["Process in chunks of 3 digits","Map ones, teens, tens"],"numberToWords",[{input:"123",expectedOutput:'"One Hundred Twenty Three"'}],[{input:"0",expectedOutput:'"Zero"'}]),
+    p("Sqrt(x)","Compute integer sqrt of x.","0 <= x <= 2^31-1",["Binary search 0..x","Newton's method"],"mySqrt",[{input:"8",expectedOutput:"2"}],[{input:"4",expectedOutput:"2"}]),
+    p("Maximum Points on a Line","Given points, return max number of points on the same line.","1 <= n <= 300",["For each point, hashmap of slopes","Use gcd to normalise slope"],"maxPoints",[{input:"[[1,1],[2,2],[3,3]]",expectedOutput:"3"}],[{input:"[[1,1]]",expectedOutput:"1"}]),
+    p("Random Pick with Weight","pickIndex returns index proportional to weight.","1 <= w.length <= 10^4",["Prefix sums + binary search","Random in [1, total]"],"pickIndex",[{input:"[1,3]; pickIndex many times",expectedOutput:"index 1 ~75% of the time"}],[{input:"[1]; pickIndex",expectedOutput:"0"}]),
+  ],
+  bits: [
+    p("Single Number III","Two elements appear once, others twice. Return both.","2 <= n <= 3*10^4",["XOR all gives a^b","Pick a differing bit; partition"],"singleNumber",[{input:"[1,2,1,3,2,5]",expectedOutput:"[3,5]"}],[{input:"[-1,0]",expectedOutput:"[-1,0]"}]),
+    p("Count Bits","Return array ans where ans[i] is number of 1s in binary rep of i, for 0..n.","0 <= n <= 10^5",["dp[i] = dp[i>>1] + (i&1)","Or popcount"],"countBits",[{input:"5",expectedOutput:"[0,1,1,2,1,2]"}],[{input:"2",expectedOutput:"[0,1,1]"}]),
+    p("Maximum XOR of Two Numbers","Find max XOR between any two numbers in the array.","1 <= n <= 2*10^5",["Build a binary Trie of numbers","For each, greedily pick opposite bit"],"findMaximumXOR",[{input:"[3,10,5,25,2,8]",expectedOutput:"28"}],[{input:"[0]",expectedOutput:"0"}]),
+    p("Reverse Bits","Reverse the bits of a 32-bit unsigned integer.","32-bit input",["Process bit by bit","Or use bitmask tricks"],"reverseBits",[{input:"0b00000010100101000001111010011100",expectedOutput:"0b00111001011110000010100101000000"}],[{input:"0",expectedOutput:"0"}]),
+    p("Bitwise AND of Numbers Range","AND of all numbers from m to n inclusive.","0 <= m <= n <= 2^31-1",["Find common prefix of m and n","Shift right until equal"],"rangeBitwiseAnd",[{input:"5, 7",expectedOutput:"4"}],[{input:"0, 1",expectedOutput:"0"}]),
+    p("UTF-8 Validation","Validate whether a sequence of integers represents valid UTF-8 encoding.","1 <= n <= 2*10^4",["Check leading bits per byte","Continuation bytes start with 10"],"validUtf8",[{input:"[197,130,1]",expectedOutput:"true"}],[{input:"[235,140,4]",expectedOutput:"false"}]),
+    p("Total Hamming Distance","Sum of hamming distances between all pairs of numbers.","1 <= n <= 10^4",["For each bit, count zeros and ones","Contribution = zeros*ones"],"totalHammingDistance",[{input:"[4,14,2]",expectedOutput:"6"}],[{input:"[0]",expectedOutput:"0"}]),
+    p("Number of 1 Bits","Count set bits in a 32-bit unsigned integer.","32-bit input",["n & (n-1) clears lowest set bit","Loop until zero"],"hammingWeight",[{input:"11",expectedOutput:"3"}],[{input:"128",expectedOutput:"1"}]),
+    p("Subsets via Bitmask","Generate all subsets using bitmasks.","0 <= n <= 10",["Iterate 0..2^n - 1","Bit i set => include nums[i]"],"subsets",[{input:"[1,2,3]",expectedOutput:"8 subsets"}],[{input:"[]",expectedOutput:"[[]]"}]),
+    p("Power of Four","Return whether n is a power of four (no loops/recursion).","-2^31 <= n <= 2^31-1",["Power of two check","Plus n & 0xAAAAAAAA == 0"],"isPowerOfFour",[{input:"16",expectedOutput:"true"}],[{input:"5",expectedOutput:"false"}]),
+  ],
+  stacks: [
+    p("Largest Rectangle in Histogram","Find max rectangle area in a histogram.","1 <= n <= 10^5",["Monotonic stack of indices","Width = i - top - 1 on pop"],"largestRectangleArea",[{input:"[2,1,5,6,2,3]",expectedOutput:"10"}],[{input:"[2,4]",expectedOutput:"4"}]),
+    p("Maximal Rectangle","Largest rectangle of 1s in a binary matrix.","1 <= m,n <= 200",["Heights per row, then histogram","Reduce to largest rectangle in histogram"],"maximalRectangle",[{input:'[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]',expectedOutput:"6"}],[{input:'[["0"]]',expectedOutput:"0"}]),
+    p("Daily Temperatures","Days until a warmer temperature for each day.","1 <= n <= 10^5",["Monotonic decreasing stack of indices","Pop when current > stack top"],"dailyTemperatures",[{input:"[73,74,75,71,69,72,76,73]",expectedOutput:"[1,1,4,2,1,1,0,0]"}],[{input:"[30,40,50,60]",expectedOutput:"[1,1,1,0]"}]),
+    p("Sliding Window Maximum","Max of each window of size k.","1 <= k <= n <= 10^5",["Monotonic deque of indices","Pop indices outside window from front"],"maxSlidingWindow",[{input:"[1,3,-1,-3,5,3,6,7], 3",expectedOutput:"[3,3,5,5,6,7]"}],[{input:"[1], 1",expectedOutput:"[1]"}]),
+    p("Decode String","Decode a string like 3[a2[c]] -> accaccacc.","1 <= |s| <= 30",["Two stacks for counts and strings","Push on '['; pop on ']'"],"decodeString",[{input:'"3[a]2[bc]"',expectedOutput:'"aaabcbc"'}],[{input:'"3[a2[c]]"',expectedOutput:'"accaccacc"'}]),
+    p("Basic Calculator II","Evaluate string expression with +, -, *, /, integers and spaces.","1 <= |s| <= 3*10^5",["Stack of last operand","Apply * and / immediately"],"calculate",[{input:'"3+2*2"',expectedOutput:"7"}],[{input:'"14/3*2"',expectedOutput:"8"}]),
+    p("Min Stack","Design a stack supporting push, pop, top and getMin in O(1).","Up to 3*10^4 ops",["Use two stacks (or pair value with min)","Track minimum at each level"],"MinStack",[{input:"push -2; push 0; push -3; getMin",expectedOutput:"-3"}],[{input:"push 5; getMin",expectedOutput:"5"}]),
+    p("Asteroid Collision","Simulate asteroid collisions; positives move right, negatives left.","1 <= n <= 10^4",["Use a stack","Compare top with incoming, resolve collisions"],"asteroidCollision",[{input:"[5,10,-5]",expectedOutput:"[5,10]"}],[{input:"[8,-8]",expectedOutput:"[]"}]),
+    p("Next Greater Element II","Circular array; find next greater for each.","1 <= n <= 10^4",["Iterate 2n times with monotonic stack","Modulo index"],"nextGreaterElements",[{input:"[1,2,1]",expectedOutput:"[2,-1,2]"}],[{input:"[1,2,3,4,3]",expectedOutput:"[2,3,4,-1,4]"}]),
+    p("Remove K Digits","Remove k digits to form smallest number.","1 <= |num| <= 10^5",["Monotonic stack; pop when current < top","Remove leading zeros"],"removeKdigits",[{input:'"1432219", 3',expectedOutput:'"1219"'}],[{input:'"10", 2',expectedOutput:'"0"'}]),
+  ],
+  heap: [
+    p("Find Median from Data Stream","Design a class that supports addNum and findMedian.","1 <= ops <= 5*10^4",["Two heaps: max-heap (lower) and min-heap (upper)","Rebalance after each insert"],"MedianFinder",[{input:"add 1; add 2; findMedian; add 3; findMedian",expectedOutput:"1.5, 2.0"}],[{input:"add 5; findMedian",expectedOutput:"5.0"}]),
+    p("Merge K Sorted Lists","Merge k sorted linked lists into one.","0 <= k <= 10^4",["Min-heap of head nodes","Pop smallest, push its next"],"mergeKLists",[{input:"[[1,4,5],[1,3,4],[2,6]]",expectedOutput:"[1,1,2,3,4,4,5,6]"}],[{input:"[]",expectedOutput:"[]"}]),
+    p("Top K Frequent Elements","Return the k most frequent elements.","1 <= k <= unique count",["Count then min-heap of size k","Or bucket sort"],"topKFrequent",[{input:"[1,1,1,2,2,3], 2",expectedOutput:"[1,2]"}],[{input:"[1], 1",expectedOutput:"[1]"}]),
+    p("Sliding Window Median","Return median of each sliding window of size k.","1 <= k <= n <= 10^5",["Two multisets","Lazy deletion or balanced BSTs"],"medianSlidingWindow",[{input:"[1,3,-1,-3,5,3,6,7], 3",expectedOutput:"[1,-1,-1,3,5,6]"}],[{input:"[1,2], 1",expectedOutput:"[1,2]"}]),
+    p("K-th Smallest Element in Sorted Matrix","Each row and col sorted ascending; find k-th smallest.","1 <= n <= 300",["Min-heap of (val, r, c)","Or binary search on value"],"kthSmallest",[{input:"[[1,5,9],[10,11,13],[12,13,15]], 8",expectedOutput:"13"}],[{input:"[[1]], 1",expectedOutput:"1"}]),
+    p("IPO","Maximize capital with at most k projects, given profits and capital required.","1 <= k <= 10^5",["Sort projects by capital","Heap of profits available"],"findMaximizedCapital",[{input:"k=2, w=0, profits=[1,2,3], capital=[0,1,1]",expectedOutput:"4"}],[{input:"k=3, w=0, profits=[1,2,3], capital=[0,1,2]",expectedOutput:"6"}]),
+    p("Reorganize String","Rearrange string so no two adjacent chars same.","1 <= |s| <= 500",["Max-heap by frequency","Take top two each step"],"reorganizeString",[{input:'"aab"',expectedOutput:'"aba"'}],[{input:'"aaab"',expectedOutput:'""'}]),
+    p("Find K Pairs with Smallest Sums","Two sorted arrays. Find k pairs (u,v) with smallest sums.","1 <= n,m <= 10^5",["Min-heap with frontier expansion","Push (i,j+1) after popping (i,j)"],"kSmallestPairs",[{input:"[1,7,11], [2,4,6], 3",expectedOutput:"[[1,2],[1,4],[1,6]]"}],[{input:"[1,2], [3], 3",expectedOutput:"[[1,3],[2,3]]"}]),
+    p("Connect Sticks with Minimum Cost","Connect sticks; cost = sum of two; total min cost.","1 <= n <= 10^4",["Min-heap; always pop two smallest","Add to result, push sum"],"connectSticks",[{input:"[2,4,3]",expectedOutput:"14"}],[{input:"[1,8,3,5]",expectedOutput:"30"}]),
+    p("Last Stone Weight II","Given stones, smash any two; min possible remaining weight (you can split into two groups).","1 <= n <= 30",["Subset sum DP","Min |S1 - S2|"],"lastStoneWeightII",[{input:"[2,7,4,1,8,1]",expectedOutput:"1"}],[{input:"[31,26,33,21,40]",expectedOutput:"5"}]),
+  ],
+  hashing: [
+    p("Two Sum","Return indices of two numbers that add up to target.","2 <= n <= 10^4",["Hashmap of seen value->index","Look up target-num"],"twoSum",[{input:"[2,7,11,15], 9",expectedOutput:"[0,1]"}],[{input:"[3,2,4], 6",expectedOutput:"[1,2]"}]),
+    p("Group Anagrams","Group strings that are anagrams of each other.","1 <= n <= 10^4",["Sort each, use as map key","Or count tuple key"],"groupAnagrams",[{input:'["eat","tea","tan","ate","nat","bat"]',expectedOutput:'[["eat","tea","ate"],["tan","nat"],["bat"]]'}],[{input:'[""]',expectedOutput:'[[""]]'}]),
+    p("Subarray Sum Equals K","Number of contiguous subarrays summing to k.","1 <= n <= 2*10^4",["Prefix sums + counts in hashmap","Add count of (prefix-k)"],"subarraySum",[{input:"[1,1,1], 2",expectedOutput:"2"}],[{input:"[1,2,3], 3",expectedOutput:"2"}]),
+    p("Longest Substring with At Most K Distinct","Longest substring with at most k distinct characters.","1 <= |s| <= 10^5",["Sliding window with char counts","Shrink when distinct > k"],"lengthOfLongestSubstringKDistinct",[{input:'"eceba", 2',expectedOutput:"3"}],[{input:'"aa", 1',expectedOutput:"2"}]),
+    p("Substring with Concatenation of All Words","Find all start indices of substrings that are concatenation of each word in words exactly once.","1 <= |s| <= 10^4",["Use word freq map","Sliding window of total len"],"findSubstring",[{input:'"barfoothefoobarman", ["foo","bar"]',expectedOutput:"[0,9]"}],[{input:'"a", ["a"]',expectedOutput:"[0]"}]),
+    p("Longest Consecutive Sequence","Length of longest consecutive elements sequence in O(n).","0 <= n <= 10^5",["Set of nums","Start counting only at sequence starts"],"longestConsecutive",[{input:"[100,4,200,1,3,2]",expectedOutput:"4"}],[{input:"[]",expectedOutput:"0"}]),
+    p("Insert Delete GetRandom O(1)","Design data structure supporting insert, delete, getRandom all in O(1).","Up to 2*10^5 ops",["Array + hashmap of value->index","Swap-pop on remove"],"RandomizedSet",[{input:"insert 1; remove 2; insert 2; getRandom",expectedOutput:"true,false,true,1 or 2"}],[{input:"insert 1; insert 1",expectedOutput:"true,false"}]),
+    p("Bulls and Cows","Return hint as 'xAyB' for the secret guess game.","1 <= |secret| <= 1000",["Count bulls in one pass","Count cows from frequency arrays"],"getHint",[{input:'"1807","7810"',expectedOutput:'"1A3B"'}],[{input:'"1123","0111"',expectedOutput:'"1A1B"'}]),
+    p("Maximum Size Subarray Sum Equals k","Length of longest subarray with sum k.","1 <= n <= 2*10^5",["Prefix sums in hashmap","First index of each prefix"],"maxSubArrayLen",[{input:"[1,-1,5,-2,3], 3",expectedOutput:"4"}],[{input:"[-2,-1,2,1], 1",expectedOutput:"2"}]),
+    p("Find All Anagrams in a String","Return start indices of p's anagrams in s.","1 <= |s|,|p| <= 3*10^4",["Sliding window of |p|","Compare frequency arrays"],"findAnagrams",[{input:'"cbaebabacd", "abc"',expectedOutput:"[0,6]"}],[{input:'"abab", "ab"',expectedOutput:"[0,1,2]"}]),
+  ],
+  web: [
+    p("Implement debounce","Implement debounce(fn, wait) that delays invoking fn until wait ms have elapsed since the last call.","wait >= 0",["setTimeout/clearTimeout in closure","Preserve `this` and arguments"],"debounce",[{input:"3 rapid calls, wait=300",expectedOutput:"fn called once after 300ms"}],[{input:"1 call, wait=100",expectedOutput:"fn called once after 100ms"}]),
+    p("Implement throttle","Throttle invokes fn at most once per `wait` ms.","wait >= 0",["Track lastCall timestamp","Defer trailing call"],"throttle",[{input:"5 calls in 100ms, wait=200",expectedOutput:"fn called twice"}],[{input:"1 call",expectedOutput:"fn called once"}]),
+    p("Promise.all polyfill","Implement Promise.all that resolves with all values, rejects on first error.","1 <= n <= 1000",["Track resolved count","Maintain results array by index"],"promiseAll",[{input:"[Promise.resolve(1), Promise.resolve(2)]",expectedOutput:"[1,2]"}],[{input:"[Promise.reject('e')]",expectedOutput:"rejects 'e'"}]),
+    p("Deep Clone Object","Implement deep clone of nested objects/arrays handling cycles.","Up to 10^4 nodes",["Use a Map seen->copy","Recurse for arrays/objects"],"deepClone",[{input:"{a:1,b:{c:2}}",expectedOutput:"new equal object"}],[{input:"obj with self ref",expectedOutput:"clone with self ref"}]),
+    p("Curry Function","Implement curry(fn) so curry(fn)(a)(b)(c)... === fn(a,b,c,...).","1 <= arity <= 10",["Return a function collecting args","Invoke when args.length >= fn.length"],"curry",[{input:"add(a,b,c)=a+b+c; curry(add)(1)(2)(3)",expectedOutput:"6"}],[{input:"add(a,b,c); curry(add)(1,2)(3)",expectedOutput:"6"}]),
+    p("Event Emitter","Implement EventEmitter supporting on, off, emit.","Up to 10^4 ops",["Map event->Set of listeners","emit calls each in turn"],"EventEmitter",[{input:"on('x', cb); emit('x', 1)",expectedOutput:"cb called with 1"}],[{input:"off('x', cb); emit('x')",expectedOutput:"cb not called"}]),
+    p("Virtual DOM Diff","Compute minimal patch list to transform tree A into tree B.","Up to 10^3 nodes",["Recursive DFS","Compare type, props, children"],"diff",[{input:"{type:'div',children:[{type:'p'}]}, {type:'div',children:[{type:'span'}]}",expectedOutput:"[REPLACE at [0]]"}],[{input:"same trees",expectedOutput:"[]"}]),
+    p("LRU Cache (JS)","Implement an LRU cache with O(1) get and put.","1 <= cap <= 10^4",["Map preserves insertion order","On access delete+set to refresh"],"LRUCache",[{input:"cap=2; put(1,1); put(2,2); get(1); put(3,3); get(2)",expectedOutput:"1, -1"}],[{input:"cap=1; put(1,1); put(2,2); get(1)",expectedOutput:"-1"}]),
+    p("Parse Query String","Parse a URL query string into an object, supporting array values via repeated keys.","Up to 10^4 chars",["Split by '&', then '='","Decode URI components"],"parseQuery",[{input:'"a=1&b=2&a=3"',expectedOutput:'{"a":["1","3"],"b":"2"}'}],[{input:'""',expectedOutput:"{}"}]),
+    p("Async Pool","Implement asyncPool(limit, items, iteratorFn) running at most `limit` promises in parallel.","1 <= limit <= 100",["Track running count","Resolve when all done"],"asyncPool",[{input:"limit=2, items=[100,200,300,400], wait fn",expectedOutput:"all results in order"}],[{input:"limit=1, items=[10]",expectedOutput:"single result"}]),
+  ],
+  sql: [
+    p("Nth Highest Salary","Write a SQL function getNthHighestSalary(N) that returns the nth highest salary from Employee.","Salary integers",["Use ROW_NUMBER or DENSE_RANK","Or LIMIT with OFFSET"],"getNthHighestSalary",[{input:"N=2 with [100,200,300]",expectedOutput:"200"}],[{input:"N=2 with [100]",expectedOutput:"NULL"}]),
+    p("Department Top Three Salaries","For each department, list employees with top 3 unique salaries.","Up to 10^5 rows",["DENSE_RANK partitioned by department","Filter rank<=3"],"topThreeSalaries",[{input:"sample employees + departments",expectedOutput:"3 per dept"}],[{input:"single dept",expectedOutput:"all if <=3"}]),
+    p("Trips and Users","Find cancellation rate of trips per day, excluding banned users.","Up to 10^5 rows",["Join Trips with Users twice","GROUP BY request_at"],"cancellationRate",[{input:"sample data",expectedOutput:"0.33"}],[{input:"all completed",expectedOutput:"0.00"}]),
+    p("Consecutive Numbers","Find numbers that appear at least 3 times consecutively in a Logs table.","id is sequential",["Self-join l1.id = l2.id-1 = l3.id-2","Or LAG window function"],"consecutiveNumbers",[{input:"sample logs",expectedOutput:"[1]"}],[{input:"no triple",expectedOutput:"[]"}]),
+    p("Rising Temperature","Find dates when temperature was higher than the day before.","Dates may have gaps",["Self-join with DATEDIFF=1","Or LAG"],"risingTemperature",[{input:"sample weather",expectedOutput:"matching ids"}],[{input:"no rises",expectedOutput:"[]"}]),
+    p("Tree Node Type","Classify each tree node as Root, Inner or Leaf.","Up to 10^5 nodes",["UNION of three categories","Use NOT EXISTS for leaves"],"treeNode",[{input:"sample tree",expectedOutput:"label per id"}],[{input:"single root",expectedOutput:"Root"}]),
+    p("Sales by Day","Pivot sales data to show daily totals per product.","Up to 10^5 rows",["GROUP BY product, date","Or SUM CASE WHEN per category"],"salesByDay",[{input:"sample sales",expectedOutput:"pivot table"}],[{input:"no sales",expectedOutput:"[]"}]),
+    p("Customers Who Never Order","Find names from Customers who never placed an order.","Up to 10^5 rows",["LEFT JOIN with NULL filter","Or NOT EXISTS"],"neverOrder",[{input:"sample customers/orders",expectedOutput:"names list"}],[{input:"all ordered",expectedOutput:"[]"}]),
+    p("Median Employee Salary","Find median salary per company.","Salaries integers",["ROW_NUMBER and total per partition","Pick rows for middle"],"medianSalary",[{input:"sample employees",expectedOutput:"median per company"}],[{input:"single employee",expectedOutput:"that salary"}]),
+    p("Active Users","Find user_ids that logged in 5 or more consecutive days.","timestamp dates",["Group consecutive days using ROW_NUMBER difference","HAVING COUNT >= 5"],"activeUsers",[{input:"sample logins",expectedOutput:"user ids"}],[{input:"no streaks",expectedOutput:"[]"}]),
+  ],
+  oop: [
+    p("Design LRU Cache","Class with capacity, get and put in O(1).","1 <= capacity <= 3000",["HashMap + doubly linked list","Move to head on access"],"LRUCache",[{input:"capacity=2; put(1,1); put(2,2); get(1); put(3,3); get(2)",expectedOutput:"1, -1"}],[{input:"capacity=1; put(1,1); put(2,2); get(1)",expectedOutput:"-1"}]),
+    p("Design Twitter","Support postTweet, follow, unfollow, getNewsFeed (10 most recent).","Up to 10^5 ops",["User->set of followees","Per-user tweet list, merge top-10"],"Twitter",[{input:"postTweet 1,5; getNewsFeed 1",expectedOutput:"[5]"}],[{input:"follow 1,2; getNewsFeed 1",expectedOutput:"[]"}]),
+    p("Design Tic Tac Toe","Class TicTacToe(n) with move(row,col,player); return winner if any.","1 <= n <= 100",["Track row, col, diag sums per player","O(1) per move"],"TicTacToe",[{input:"3x3 sample moves",expectedOutput:"winner=1 at last move"}],[{input:"no winner",expectedOutput:"0"}]),
+    p("Snake Game","Class with width, height, food list. move(direction) returns score or -1 if dead.","Up to 10^4 moves",["Deque for snake body","Set for occupancy check"],"SnakeGame",[{input:"sample moves",expectedOutput:"score sequence"}],[{input:"crash on wall",expectedOutput:"-1"}]),
+    p("Design HashMap","Implement put/get/remove without using built-in maps.","Up to 10^4 ops",["Array of buckets, list per bucket","Resize when load high"],"MyHashMap",[{input:"put(1,1); get(1); put(1,2); get(1)",expectedOutput:"1, 2"}],[{input:"get(2)",expectedOutput:"-1"}]),
+    p("Design Parking Lot","Classes for parking lot with bike/car/truck spots.","Up to 10^5 ops",["Inheritance for vehicle types","Track free spots per type"],"ParkingLot",[{input:"park car; leave car",expectedOutput:"true; true"}],[{input:"park truck full lot",expectedOutput:"false"}]),
+    p("Observer Pattern","Implement Subject/Observer with attach, detach, notify.","Up to 10^4 ops",["Subject keeps list of observers","notify iterates and calls update"],"Subject",[{input:"attach o1; notify('x')",expectedOutput:"o1.update('x')"}],[{input:"detach then notify",expectedOutput:"no calls"}]),
+    p("Singleton Logger","Implement a thread-safe singleton Logger with log(level,msg).","Up to 10^5 ops",["Lazy init under lock","Or eager init"],"Logger",[{input:"Logger.getInstance().log('I','hi')",expectedOutput:"'INFO: hi'"}],[{input:"two getInstance refs",expectedOutput:"same instance"}]),
+    p("Iterator Pattern","Implement an iterator over a 2D vector with hasNext and next.","Up to 10^4 elements",["Track row and col indices","Skip empty rows"],"Vector2D",[{input:"[[1,2],[3],[4]]",expectedOutput:"1,2,3,4"}],[{input:"[[]]",expectedOutput:"hasNext=false"}]),
+    p("Strategy Pattern","Design a class allowing different sort strategies passed in at runtime.","Up to 10^5 elements",["Strategy interface with sort(List)","Inject concrete strategy"],"Sorter",[{input:"Sorter(quicksort).sort([3,1,2])",expectedOutput:"[1,2,3]"}],[{input:"Sorter(bubble).sort([])",expectedOutput:"[]"}]),
+  ],
+  system: [
+    p("Token Bucket Rate Limiter","Implement allowRequest(timestampInSec) returning whether request is permitted (capacity tokens, refill rate).","Up to 10^5 calls",["Track tokens and last refill time","Refill on each call"],"RateLimiter",[{input:"capacity=2, refill=1/sec; calls at 0,0,1,1,2",expectedOutput:"true,true,true,false,true"}],[{input:"capacity=1; calls at 0,0",expectedOutput:"true,false"}]),
+    p("Consistent Hashing Ring","Implement add/remove node and getNode(key) using consistent hashing.","Up to 10^4 nodes",["Hash nodes to ring positions","Binary search for next clockwise"],"ConsistentHash",[{input:"add A,B; getNode('foo')",expectedOutput:"either A or B"}],[{input:"remove A; getNode('foo')",expectedOutput:"B"}]),
+    p("URL Shortener","Implement shorten(longUrl) and resolve(shortUrl).","Up to 10^6 URLs",["Counter -> base62","HashMap both directions"],"UrlShortener",[{input:"shorten then resolve",expectedOutput:"original URL"}],[{input:"resolve unknown",expectedOutput:"null"}]),
+    p("In-memory Key-Value Store with TTL","get(k), set(k,v,ttl), delete(k); expired keys are not returned.","Up to 10^5 ops",["Store value+expireAt","Lazy expiration on read"],"KVStore",[{input:"set(a,1,10); get(a) at t=5; get(a) at t=11",expectedOutput:"1, null"}],[{input:"delete(a) then get(a)",expectedOutput:"null"}]),
+    p("LRU Cache","Design O(1) get/put LRU cache.","1 <= cap <= 3000",["Doubly linked list + hashmap","Move on access"],"LRUCache",[{input:"cap=2; put(1,1); put(2,2); get(1); put(3,3); get(2)",expectedOutput:"1, -1"}],[{input:"cap=1; put(1,1); put(2,2); get(1)",expectedOutput:"-1"}]),
+    p("Producer Consumer Queue","Implement a bounded blocking queue with put and take.","Up to 10^5 ops",["Two semaphores: emptySlots, fullSlots","Mutex around buffer"],"BlockingQueue",[{input:"capacity 1; put 1; take",expectedOutput:"1"}],[{input:"take when empty",expectedOutput:"blocks"}]),
+    p("Distributed Counter (Sharded)","Implement increment(shardId) and getTotal() with low contention.","Up to 10^6 ops",["One counter per shard","Sum on read"],"ShardedCounter",[{input:"increment(0)x3; increment(1)x2; getTotal",expectedOutput:"5"}],[{input:"no inc; getTotal",expectedOutput:"0"}]),
+    p("Logging Framework","Design a Logger that supports log(level,msg) and printLastN(level,n).","Up to 10^5 logs",["Ring buffer per level","Or single buffer with level filter"],"Logger",[{input:"log INFO 'a'; log INFO 'b'; printLastN INFO 1",expectedOutput:"['b']"}],[{input:"printLastN INFO 5 when empty",expectedOutput:"[]"}]),
+    p("Hit Counter","Design a hit counter that returns hits in the last 5 minutes.","Up to 10^4 ops/sec",["Queue of timestamps","Pop expired (>300s) on each call"],"HitCounter",[{input:"hit at 1,2,3; getHits at 4",expectedOutput:"3"}],[{input:"getHits at 301",expectedOutput:"hits 1..3 dropped"}]),
+    p("Snapshot Array","SnapshotArray(length) supports set, snap (returns id), get(index, snap_id).","Up to 5*10^4 ops",["For each index keep sorted (snap_id, value)","Binary search on get"],"SnapshotArray",[{input:"length=3; set(0,5); snap; set(0,6); get(0,0)",expectedOutput:"5"}],[{input:"snap; get(0,0)",expectedOutput:"0"}]),
+  ],
+  logic: [
+    p("N-Queens Count","Return the number of distinct N-Queens solutions.","1 <= n <= 9",["Backtracking with col/diag bitmasks","Symmetry pruning optional"],"totalNQueens",[{input:"4",expectedOutput:"2"}],[{input:"1",expectedOutput:"1"}]),
+    p("Cracking the Safe","Find shortest string containing every n-digit k-ary code as substring (de Bruijn sequence).","1 <= n,k <= 4",["Hierholzer over de Bruijn graph","Build Eulerian circuit"],"crackSafe",[{input:"n=2, k=2",expectedOutput:'"00110"'}],[{input:"n=1, k=2",expectedOutput:'"01"'}]),
+    p("Fox and Hare Race","On a path of length L with grid steps, count ways for fox (steps 1 or 2) and hare (steps 2 or 3) to meet at L.","1 <= L <= 1000",["DP for ways for each animal","Multiply when meeting at L"],"meetWays",[{input:"L=4",expectedOutput:"some count"}],[{input:"L=2",expectedOutput:"1"}]),
+    p("Stable Marriage Matching","Given preference lists for n men and n women, output a stable matching (Gale-Shapley).","1 <= n <= 500",["Men propose in order of preference","Women hold the best so far"],"stableMatching",[{input:"sample preferences",expectedOutput:"matching pairs"}],[{input:"trivial n=1",expectedOutput:"[(0,0)]"}]),
+    p("Knight's Tour","Determine whether a knight can visit every cell on an n x n board exactly once.","1 <= n <= 8",["Backtracking with Warnsdorff heuristic","Choose move with fewest onward moves"],"knightsTour",[{input:"n=5, start (0,0)",expectedOutput:"true"}],[{input:"n=2",expectedOutput:"false"}]),
+    p("Magic Square Validator","Given an n x n grid, determine if it's a magic square.","1 <= n <= 50",["Compute target sum = n*(n^2+1)/2","Compare row, col and diag sums"],"isMagicSquare",[{input:"3x3 magic square",expectedOutput:"true"}],[{input:"3x3 not magic",expectedOutput:"false"}]),
+    p("Ant Bridges","On a stick of length L with ants at given positions and directions, find time for all to fall off.","1 <= n <= 10^5",["Two ants meeting = pass through trick","Compute max(min, L - max)"],"antTime",[{input:"L=10, [(2,'R'),(6,'L')]",expectedOutput:"6"}],[{input:"L=5, [(0,'L')]",expectedOutput:"0"}]),
+    p("Light Switches","100 switches; person i toggles every i-th. Count switches on at end.","1 <= n <= 10^6",["Switch i ends on if i has odd divisors","Perfect squares count"],"lightsOn",[{input:"100",expectedOutput:"10"}],[{input:"1",expectedOutput:"1"}]),
+    p("Wolf Goat Cabbage","Determine if you can transport wolf, goat, cabbage across river without losses.","Fixed problem",["BFS on states (W,G,C,boat)","Forbidden states: wolf+goat or goat+cabbage left alone"],"canCross",[{input:"start state",expectedOutput:"true"}],[{input:"missing boat",expectedOutput:"false"}]),
+    p("Egg Drop","Given k eggs and n floors, find min number of trials to determine critical floor.","1 <= k <= 100, 1 <= n <= 10^4",["DP with k and trials","f(t,k) = f(t-1,k-1)+f(t-1,k)+1"],"superEggDrop",[{input:"k=2, n=6",expectedOutput:"3"}],[{input:"k=1, n=2",expectedOutput:"2"}]),
+  ],
+  ai: [
+    p("K-Nearest Neighbours","Implement KNN classifier predict(point) given training set, k and labels.","1 <= n <= 10^4, dim <= 50",["Compute Euclidean distances","Take majority of k closest"],"knnPredict",[{input:"3 training points; k=1; predict",expectedOutput:"label of nearest"}],[{input:"k=3 with tie",expectedOutput:"any majority"}]),
+    p("Linear Regression (Closed Form)","Fit y = wx + b using ordinary least squares.","1 <= n <= 10^4",["Compute means","Slope = cov(x,y)/var(x); intercept = ȳ - slope*x̄"],"linRegFit",[{input:"x=[1,2,3,4], y=[2,4,6,8]",expectedOutput:"w=2, b=0"}],[{input:"x=[1], y=[5]",expectedOutput:"w=0, b=5"}]),
+    p("Logistic Regression Predict","Given weights, bias and a feature vector, return predicted probability via sigmoid.","1 <= dim <= 1000",["Compute z = w·x + b","Return 1 / (1 + exp(-z))"],"logRegPredict",[{input:"w=[1,1], b=0, x=[2,2]",expectedOutput:"≈0.982"}],[{input:"w=[0], b=0, x=[5]",expectedOutput:"0.5"}]),
+    p("K-Means Clustering","Implement k-means: assign points to clusters, recompute centroids until convergence.","1 <= n <= 10^4",["Initialize centroids","Repeat: assign by nearest centroid; update centroid as mean"],"kmeans",[{input:"k=2, points clearly in two groups",expectedOutput:"two clusters"}],[{input:"k=1",expectedOutput:"one cluster around mean"}]),
+    p("Naive Bayes Classifier","Predict class given log-prior and log-likelihood per class.","1 <= classes <= 100",["Sum log-prior + log-likelihoods per class","argmax"],"naiveBayesPredict",[{input:"sample priors and likelihoods",expectedOutput:"argmax class"}],[{input:"single class",expectedOutput:"that class"}]),
+    p("Matrix Multiply","Multiply two matrices A (mxn) and B (nxp).","1 <= m,n,p <= 200",["Triple loop","Or block tiling for cache"],"matMul",[{input:"[[1,2],[3,4]] x [[5,6],[7,8]]",expectedOutput:"[[19,22],[43,50]]"}],[{input:"identity x A",expectedOutput:"A"}]),
+    p("Softmax","Implement numerically stable softmax of a vector.","1 <= n <= 10^4",["Subtract max for stability","Exponent then normalise"],"softmax",[{input:"[1,2,3]",expectedOutput:"≈[0.09,0.24,0.67]"}],[{input:"[0]",expectedOutput:"[1.0]"}]),
+    p("Cross-Entropy Loss","Compute mean cross-entropy between true labels and predicted probs.","1 <= n <= 10^4",["-Σ y log(p)/n","Clip probabilities for stability"],"crossEntropy",[{input:"y_true=[0,1], y_pred=[0.1,0.9]",expectedOutput:"≈0.105"}],[{input:"y_true=[1], y_pred=[1]",expectedOutput:"0.0"}]),
+    p("Tokenize Text","Implement a simple word tokenizer that lowercases and splits on non-alphanumerics.","|s| <= 10^4",["Regex split on \\W+","Filter empty tokens"],"tokenize",[{input:'"Hello, World!"',expectedOutput:'["hello","world"]'}],[{input:'"AI/ML is cool"',expectedOutput:'["ai","ml","is","cool"]'}]),
+    p("Compute TF-IDF","Compute TF-IDF vector for documents (one per row).","1 <= docs <= 1000",["TF per term per doc","IDF = log(N / df)"],"tfidf",[{input:"3 small docs",expectedOutput:"matrix of TF-IDF"}],[{input:"single doc",expectedOutput:"TF only"}]),
+  ],
+};
+
+function getProblems(category: string, difficulty: string, count: number): Problem[] {
+  const list = PROBLEM_BANK[category] || PROBLEM_BANK["dsa"];
+  const out: Problem[] = [];
+  for (let i = 0; i < count; i++) {
+    const base = list[i % list.length];
+    out.push({
+      ...base,
+      category,
+      difficulty,
+    });
+  }
+  return out;
+}
+
+serve((req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { category = "dsa", difficulty = "hard", count = 10 } = await req.json();
-
-    const categoryDescriptions: Record<string, string> = {
-      dsa: "Data Structures & Algorithms — arrays, linked lists, trees, graphs, sorting, searching",
-      arrays: "Arrays & Strings — two pointers, sliding window, prefix sums, kadane, rotation",
-      linkedlist: "Linked Lists — reversal, merging, cycle detection, fast/slow pointers, LRU cache",
-      trees: "Trees & Binary Trees — traversals, BST, LCA, serialization, diameter, recursion",
-      graphs: "Graphs — BFS, DFS, Dijkstra, Bellman-Ford, MST (Kruskal/Prim), topological sort, union-find",
-      dp: "Dynamic Programming — knapsack, LIS, LCS, matrix DP, tree DP, bitmask DP, digit DP",
-      greedy: "Greedy Algorithms — interval scheduling, Huffman, activity selection, exchange arguments",
-      recursion: "Recursion & Backtracking — N-Queens, Sudoku, permutations, combinations, word search",
-      math: "Math & Number Theory — primes, GCD, modular arithmetic, combinatorics, probability",
-      bits: "Bit Manipulation — XOR tricks, bitmasks, counting bits, power of two, single number",
-      stacks: "Stacks & Queues — monotonic stack, next greater element, histogram, sliding window max",
-      heap: "Heaps & Priority Queues — top-K, median stream, merge K lists, scheduling",
-      hashing: "Hashing — frequency maps, anagrams, subarray sum, two-sum patterns",
-      web: "Web Development — DOM, API design, async, debounce/throttle, virtual DOM, caching",
-      sql: "SQL & Databases — joins, group by, window functions, subqueries, CTEs, indexes",
-      oop: "OOP & Design Patterns — singleton, factory, observer, LRU cache, parking lot, design problems",
-      system: "System Design — rate limiter, URL shortener, key-value store, distributed cache (coding tasks)",
-      logic: "Logic & Puzzles — mathematical puzzles, pattern recognition, combinatorics, game theory",
-      ai: "AI/ML Programming — data analysis, KNN, linear regression, matrix ops, statistics",
+    const respond = async () => {
+      const { category = "dsa", difficulty = "hard", count = 10 } = await req.json().catch(() => ({}));
+      const safeCount = Math.max(1, Math.min(20, Number(count) || 10));
+      const problems = getProblems(String(category), String(difficulty), safeCount);
+      return new Response(JSON.stringify({ problems }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     };
-
-    const styleGuide: Record<string, string> = {
-      easy: "LeetCode Easy / GeeksforGeeks School level. Clear, 1-2 concepts.",
-      medium: "LeetCode Medium / HackerRank level. Combine 2-3 concepts, optimal time complexity matters.",
-      hard: "LeetCode Hard / CodeChef Div1 / FAANG interview level. Advanced algorithms, tight constraints, multiple edge cases. The kind of problem asked at Google/Amazon/Microsoft on-site interviews.",
-      company: "Top-tier company on-site interview level (Google, Meta, Amazon, Apple, Netflix). Multi-step reasoning, requires optimal time AND space, tricky edge cases.",
-    };
-
-    const prompt = `You are a senior interviewer at a top tech company setting problems. Generate exactly ${count} ORIGINAL ${difficulty} coding problems for: ${categoryDescriptions[category] || category}. These must feel like real interview questions — challenging, well-defined, and unambiguous.
-
-Style: ${styleGuide[difficulty] || styleGuide["easy"]}
-
-Each problem MUST include ALL of these sections:
-1. Problem Statement (clear, unambiguous)
-2. Input Format
-3. Output Format  
-4. Constraints (with mathematical notation)
-5. Example test cases with explanations
-
-RESPOND ONLY with a valid JSON array. No markdown, no explanation outside JSON.
-
-[
-  {
-    "title": "Descriptive Problem Title",
-    "description": "Problem Statement:\\nClear description of the task.\\n\\nInput Format:\\n- Describe input format\\n\\nOutput Format:\\n- Describe output format\\n\\nConstraints:\\n- List constraints\\n\\nExample 1:\\nInput: sample input\\nOutput: expected output\\nExplanation: Why this is the answer\\n\\nExample 2:\\nInput: another input\\nOutput: expected output",
-    "category": "${category}",
-    "difficulty": "${difficulty}",
-    "constraints": "Mathematical constraints string",
-    "hints": ["Hint 1 about approach", "Hint 2 about optimization"],
-    "starterCode": {
-      "javascript": "function solve(input) {\\n  // Write your solution here\\n  return null;\\n}",
-      "python": "def solve(input):\\n    # Write your solution here\\n    pass",
-      "cpp": "#include<bits/stdc++.h>\\nusing namespace std;\\n\\nint solve(vector<int>& input) {\\n    // Write your solution here\\n    return 0;\\n}",
-      "java": "class Solution {\\n    public int solve(int[] input) {\\n        // Write your solution here\\n        return 0;\\n    }\\n}"
-    },
-    "testCases": [
-      {"input": "sample input representation", "expectedOutput": "expected output"},
-      {"input": "another test", "expectedOutput": "another output"}
-    ],
-    "hiddenTestCases": [
-      {"input": "edge case input", "expectedOutput": "edge case output"},
-      {"input": "stress test input", "expectedOutput": "stress test output"}
-    ]
-  }
-]`;
-
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    let problems: any[] = [];
-
-    // Helper: call AI for a batch of N problems with a hard timeout
-    const callAIBatch = async (batchSize: number, batchLabel: string): Promise<any[]> => {
-      const batchPrompt = prompt.replace(/Generate exactly \d+/i, `Generate exactly ${batchSize}`)
-        + `\n\nBatch: ${batchLabel}. Ensure problems are unique to this batch.`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 55000); // 55s per batch
-      try {
-        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
-            messages: [{ role: "user", content: batchPrompt }],
-            temperature: 0.85,
-          }),
-          signal: controller.signal,
-        });
-        clearTimeout(timer);
-
-        if (!response.ok) {
-          const errText = await response.text();
-          console.error(`AI gateway error (${batchLabel}):`, response.status, errText);
-          return [];
-        }
-
-        const aiData = await response.json();
-        let content = aiData.choices?.[0]?.message?.content || "";
-        const codeBlockMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
-        if (codeBlockMatch) content = codeBlockMatch[1];
-        const jsonMatch = content.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-          try {
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].title) {
-              return parsed;
-            }
-          } catch (e) {
-            console.error(`JSON parse error (${batchLabel}):`, e);
-          }
-        }
-        return [];
-      } catch (e) {
-        clearTimeout(timer);
-        console.error(`Batch ${batchLabel} failed:`, e);
-        return [];
-      }
-    };
-
-    try {
-      // Split into 2 parallel batches of 5 to stay well under 150s edge timeout
-      const half = Math.max(1, Math.ceil(count / 2));
-      const remaining = Math.max(1, count - half);
-      const [batch1, batch2] = await Promise.all([
-        callAIBatch(half, "A"),
-        callAIBatch(remaining, "B"),
-      ]);
-      problems = [...batch1, ...batch2].slice(0, count);
-    } catch (aiError) {
-      console.error("AI generation failed, using fallbacks:", aiError);
-    }
-
-    // Fallback to built-in problems if AI fails or returns empty
-    if (!Array.isArray(problems) || problems.length === 0) {
-      console.log(`Using fallback problems for ${category}/${difficulty}`);
-      problems = getFallbackProblems(category, difficulty);
-    }
-
-    // Validate and sanitize each problem
-    problems = problems.map(p => ({
-      title: p.title || "Untitled Problem",
-      description: p.description || "No description available.",
-      category: p.category || category,
-      difficulty: p.difficulty || difficulty,
-      constraints: p.constraints || "No constraints specified.",
-      hints: Array.isArray(p.hints) ? p.hints : [],
-      starterCode: p.starterCode || {
-        javascript: "function solve() {\n  // Your code here\n}",
-        python: "def solve():\n    # Your code here\n    pass",
-        cpp: "int solve() {\n    // Your code here\n    return 0;\n}",
-        java: "class Solution {\n    public int solve() {\n        return 0;\n    }\n}"
-      },
-      testCases: Array.isArray(p.testCases) && p.testCases.length > 0 ? p.testCases : [{ input: "sample", expectedOutput: "sample" }],
-      hiddenTestCases: Array.isArray(p.hiddenTestCases) ? p.hiddenTestCases : [],
-    }));
-
-    return new Response(JSON.stringify({ problems }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (error) {
-    console.error("Function error:", error);
-    // Even on catastrophic failure, return fallback problems
-    const fallback = getFallbackProblems("dsa", "easy");
+    return respond();
+  } catch (err) {
+    console.error("generate-coding-problems error:", err);
+    const fallback = getProblems("dsa", "hard", 10);
     return new Response(JSON.stringify({ problems: fallback }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
