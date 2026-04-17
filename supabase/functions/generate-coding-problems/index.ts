@@ -280,44 +280,66 @@ RESPOND ONLY with a valid JSON array. No markdown, no explanation outside JSON.
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     let problems: any[] = [];
 
-    try {
-      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-pro",
-          messages: [{ role: "user", content: prompt }],
-          temperature: 0.85,
-        }),
-      });
+    // Helper: call AI for a batch of N problems with a hard timeout
+    const callAIBatch = async (batchSize: number, batchLabel: string): Promise<any[]> => {
+      const batchPrompt = prompt.replace(/Generate exactly \d+/i, `Generate exactly ${batchSize}`)
+        + `\n\nBatch: ${batchLabel}. Ensure problems are unique to this batch.`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 55000); // 55s per batch
+      try {
+        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: "google/gemini-2.5-flash",
+            messages: [{ role: "user", content: batchPrompt }],
+            temperature: 0.85,
+          }),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
 
-      if (!response.ok) {
-        const errText = await response.text();
-        console.error("AI gateway error:", response.status, errText);
-        throw new Error(`AI gateway returned ${response.status}`);
-      }
-
-      const aiData = await response.json();
-      let content = aiData.choices?.[0]?.message?.content || "";
-
-      // Extract JSON from code blocks if present
-      const codeBlockMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (codeBlockMatch) content = codeBlockMatch[1];
-
-      const jsonMatch = content.match(/\[[\s\S]*\]/);
-      if (jsonMatch) {
-        try {
-          const parsed = JSON.parse(jsonMatch[0]);
-          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].title) {
-            problems = parsed;
-          }
-        } catch (e) {
-          console.error("JSON parse error:", e);
+        if (!response.ok) {
+          const errText = await response.text();
+          console.error(`AI gateway error (${batchLabel}):`, response.status, errText);
+          return [];
         }
+
+        const aiData = await response.json();
+        let content = aiData.choices?.[0]?.message?.content || "";
+        const codeBlockMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
+        if (codeBlockMatch) content = codeBlockMatch[1];
+        const jsonMatch = content.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          try {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].title) {
+              return parsed;
+            }
+          } catch (e) {
+            console.error(`JSON parse error (${batchLabel}):`, e);
+          }
+        }
+        return [];
+      } catch (e) {
+        clearTimeout(timer);
+        console.error(`Batch ${batchLabel} failed:`, e);
+        return [];
       }
+    };
+
+    try {
+      // Split into 2 parallel batches of 5 to stay well under 150s edge timeout
+      const half = Math.max(1, Math.ceil(count / 2));
+      const remaining = Math.max(1, count - half);
+      const [batch1, batch2] = await Promise.all([
+        callAIBatch(half, "A"),
+        callAIBatch(remaining, "B"),
+      ]);
+      problems = [...batch1, ...batch2].slice(0, count);
     } catch (aiError) {
       console.error("AI generation failed, using fallbacks:", aiError);
     }
