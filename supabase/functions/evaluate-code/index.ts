@@ -108,9 +108,12 @@ Respond ONLY with valid JSON in this exact format (no markdown):
       };
     }
 
-    // Save submission
-    if (userId && problemId) {
-      await supabase.from("coding_submissions").insert({
+    // Save submission — only when problemId looks like a real UUID (curated
+    // problems served from the bank use synthetic IDs like "logic-3" and
+    // shouldn't be persisted because they don't exist in coding_problems).
+    const isUuid = typeof problemId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(problemId);
+    if (userId && isUuid) {
+      const { error: insertErr } = await supabase.from("coding_submissions").insert({
         user_id: userId,
         problem_id: problemId,
         language,
@@ -120,6 +123,7 @@ Respond ONLY with valid JSON in this exact format (no markdown):
         test_results: evaluation.results,
         execution_time_ms: evaluation.executionTimeMs || 0,
       });
+      if (insertErr) console.error("submission insert failed:", insertErr.message);
     }
 
     return new Response(JSON.stringify(evaluation), {
