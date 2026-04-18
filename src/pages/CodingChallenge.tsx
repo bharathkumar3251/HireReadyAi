@@ -168,27 +168,23 @@ export default function CodingChallenge() {
       const data = await response.json();
       const generated = Array.isArray(data?.problems) ? data.problems : [];
 
-      const problems: Problem[] = [];
-      for (const p of generated) {
-        if (!p.title || !p.description) continue;
-        // Persist for recruiter / admin visibility, then use the inserted row.
-        const { data: inserted } = await supabase
-          .from("coding_problems")
-          .insert({
-            title: p.title,
-            description: p.description,
-            category: p.category || domain,
-            difficulty: p.difficulty || "medium",
-            starter_code: p.starterCode || p.starter_code || {},
-            test_cases: p.testCases || p.test_cases || [],
-            hidden_test_cases: p.hiddenTestCases || p.hidden_test_cases || [],
-            constraints: p.constraints || null,
-            hints: p.hints || [],
-          })
-          .select()
-          .single();
-        if (inserted) problems.push(inserted as any);
-      }
+      // Use the curated payload directly — no DB insert (only admins can write
+      // to coding_problems). Synthetic IDs stay stable per (domain, index) so
+      // per-problem scoring still works during the contest.
+      const problems: Problem[] = generated
+        .filter((p: any) => p?.title && p?.description)
+        .map((p: any, i: number) => ({
+          id: `${domain}-${i}`,
+          title: p.title,
+          description: p.description,
+          category: p.category || domain,
+          difficulty: p.difficulty || "medium",
+          starter_code: p.starterCode || p.starter_code || {},
+          test_cases: p.testCases || p.test_cases || [],
+          hidden_test_cases: p.hiddenTestCases || p.hidden_test_cases || [],
+          constraints: p.constraints || null,
+          hints: p.hints || [],
+        }));
 
       if (problems.length === 0) {
         toast({ title: "No problems available", variant: "destructive" });
