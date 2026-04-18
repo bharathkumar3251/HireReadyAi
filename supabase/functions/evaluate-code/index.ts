@@ -21,7 +21,7 @@ serve(async (req) => {
 
     const allTests = [...(testCases || []), ...(hiddenTestCases || [])];
     
-    const prompt = `You are a code evaluator. Analyze the following ${language} code and evaluate it against the test cases.
+    const prompt = `You are an expert code evaluator. Analyze the following ${language} code and simulate its execution against each test case.
 
 CODE:
 \`\`\`${language}
@@ -31,21 +31,32 @@ ${code}
 TEST CASES:
 ${allTests.map((t: any, i: number) => `Test ${i + 1}: Input: ${t.input} | Expected Output: ${t.expectedOutput}`).join('\n')}
 
-For each test case, determine if the code would produce the expected output. Consider edge cases and logic errors.
+For each test case:
+- Determine the actualOutput the code would produce.
+- Mark "passed" true ONLY if actualOutput exactly matches expectedOutput (ignoring trivial whitespace differences).
+- Mark "nearMatch" true if actualOutput is very close to expectedOutput (correct values but different formatting / order / minor numerical rounding) but NOT exact.
 
-Respond ONLY with valid JSON in this exact format:
+Then compute:
+- totalPassed = number of exactly-passing tests
+- nearMatches = number of near matches (excluding exact passes)
+- score = round(100 * (totalPassed + 0.5 * nearMatches) / totalTests)
+- verdict = "correct" if all tests pass exactly; "nearly_correct" if score >= 70 but not all exact; "partially_correct" if score >= 30; "incorrect" otherwise
+
+Respond ONLY with valid JSON in this exact format (no markdown):
 {
   "results": [
-    {"testIndex": 0, "passed": true, "actualOutput": "output", "executionTime": 50}
+    {"testIndex": 0, "passed": true, "nearMatch": false, "actualOutput": "output", "executionTime": 50}
   ],
   "totalPassed": number,
+  "nearMatches": number,
   "totalTests": number,
-  "score": number (0-100),
-  "feedback": "brief feedback on code quality",
+  "score": number,
+  "verdict": "correct" | "nearly_correct" | "partially_correct" | "incorrect",
+  "feedback": "brief constructive feedback (max 2 sentences)",
   "executionTimeMs": number
 }`;
 
-    let evaluation = { results: [] as any[], totalPassed: 0, totalTests: allTests.length, score: 0, feedback: "Evaluation completed", executionTimeMs: 0 };
+    let evaluation: any = { results: [] as any[], totalPassed: 0, nearMatches: 0, totalTests: allTests.length, score: 0, verdict: "incorrect", feedback: "Evaluation completed", executionTimeMs: 0 };
 
     try {
       const apiKey = Deno.env.get("LOVABLE_API_KEY");
@@ -76,17 +87,22 @@ Respond ONLY with valid JSON in this exact format:
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         try {
-          evaluation = JSON.parse(jsonMatch[0]);
+          evaluation = { ...evaluation, ...JSON.parse(jsonMatch[0]) };
+          if (!evaluation.verdict) {
+            const s = evaluation.score || 0;
+            evaluation.verdict = s >= 100 ? "correct" : s >= 70 ? "nearly_correct" : s >= 30 ? "partially_correct" : "incorrect";
+          }
         } catch {}
       }
     } catch (aiError) {
       console.error("AI evaluation failed:", aiError);
-      // Basic fallback evaluation
       evaluation = {
-        results: allTests.map((_, i) => ({ testIndex: i, passed: false, actualOutput: "Could not evaluate", executionTime: 0 })),
+        results: allTests.map((_, i) => ({ testIndex: i, passed: false, nearMatch: false, actualOutput: "Could not evaluate", executionTime: 0 })),
         totalPassed: 0,
+        nearMatches: 0,
         totalTests: allTests.length,
         score: 0,
+        verdict: "incorrect",
         feedback: "AI evaluation temporarily unavailable. Please try again.",
         executionTimeMs: 0,
       };

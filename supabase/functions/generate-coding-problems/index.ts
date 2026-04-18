@@ -272,18 +272,27 @@ const PROBLEM_BANK: Record<string, ReturnType<typeof p>[]> = {
   ],
 };
 
-function getProblems(category: string, difficulty: string, count: number): Problem[] {
+// Fixed difficulty distribution: 3 easy + 4 medium + 3 hard = 10 questions per domain.
+// Indices are mapped from the curated bank (each bank has at least 10 problems).
+const DIFFICULTY_PLAN: { difficulty: string; index: number }[] = [
+  { difficulty: "easy", index: 0 },
+  { difficulty: "easy", index: 1 },
+  { difficulty: "easy", index: 2 },
+  { difficulty: "medium", index: 3 },
+  { difficulty: "medium", index: 4 },
+  { difficulty: "medium", index: 5 },
+  { difficulty: "medium", index: 6 },
+  { difficulty: "hard", index: 7 },
+  { difficulty: "hard", index: 8 },
+  { difficulty: "hard", index: 9 },
+];
+
+function getProblems(category: string): Problem[] {
   const list = PROBLEM_BANK[category] || PROBLEM_BANK["dsa"];
-  const out: Problem[] = [];
-  for (let i = 0; i < count; i++) {
-    const base = list[i % list.length];
-    out.push({
-      ...base,
-      category,
-      difficulty,
-    });
-  }
-  return out;
+  return DIFFICULTY_PLAN.map(({ difficulty, index }) => {
+    const base = list[index % list.length];
+    return { ...base, category, difficulty };
+  });
 }
 
 serve((req) => {
@@ -293,9 +302,8 @@ serve((req) => {
 
   try {
     const respond = async () => {
-      const { category = "dsa", difficulty = "hard", count = 10 } = await req.json().catch(() => ({}));
-      const safeCount = Math.max(1, Math.min(20, Number(count) || 10));
-      const problems = getProblems(String(category), String(difficulty), safeCount);
+      const { category = "dsa" } = await req.json().catch(() => ({}));
+      const problems = getProblems(String(category));
       return new Response(JSON.stringify({ problems }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -303,7 +311,7 @@ serve((req) => {
     return respond();
   } catch (err) {
     console.error("generate-coding-problems error:", err);
-    const fallback = getProblems("dsa", "hard", 10);
+    const fallback = getProblems("dsa");
     return new Response(JSON.stringify({ problems: fallback }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
