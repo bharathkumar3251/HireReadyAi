@@ -1,12 +1,23 @@
 import { useState, useEffect, useRef } from "react";
+import Editor from "react-simple-code-editor";
+import Prism from "prismjs";
+import "prismjs/components/prism-clike";
+import "prismjs/components/prism-javascript";
+import "prismjs/components/prism-python";
+import "prismjs/components/prism-c";
+import "prismjs/components/prism-cpp";
+import "prismjs/components/prism-java";
+import "prismjs/themes/prism-tomorrow.css";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Code, Play, Send, CheckCircle, XCircle, Clock, Trophy, ChevronLeft, Lightbulb, Loader2, Flame, Timer, ArrowRight, ListChecks } from "lucide-react";
+import {
+  Code, Play, Send, CheckCircle, XCircle, Clock, Trophy, ChevronLeft, Lightbulb,
+  Loader2, Flame, Timer, ArrowRight, ListChecks, ShieldAlert, AlertTriangle,
+} from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 interface Problem {
@@ -44,34 +55,44 @@ const domains = [
   { value: "ai", label: "AI / ML Programming", icon: "🤖" },
 ];
 
-const difficulties = [
-  { value: "easy", label: "Easy", color: "text-success", min: 30 },
-  { value: "medium", label: "Medium", color: "text-warning", min: 45 },
-  { value: "hard", label: "Hard (Interview)", color: "text-destructive", min: 60 },
-  { value: "company", label: "Company Level", color: "text-primary", min: 90 },
-];
-
 const languages = [
-  { value: "javascript", label: "JavaScript" },
-  { value: "python", label: "Python" },
-  { value: "cpp", label: "C++" },
-  { value: "java", label: "Java" },
-  { value: "c", label: "C" },
+  { value: "javascript", label: "JavaScript", prism: Prism.languages.javascript },
+  { value: "python", label: "Python", prism: Prism.languages.python },
+  { value: "cpp", label: "C++", prism: Prism.languages.cpp },
+  { value: "java", label: "Java", prism: Prism.languages.java },
+  { value: "c", label: "C", prism: Prism.languages.c },
 ];
 
-const TIME_PER_PROBLEM_MIN = 9; // tough problems → ~9 minutes each, 10 problems = 90 min set
+// Fixed plan: 3 Easy + 4 Medium + 3 Hard = 10
+// 9 minutes per problem ≈ 90 minutes total
+const TIME_PER_PROBLEM_MIN = 9;
+
+// Anti-cheat: block copy/paste/cut and context menu inside an element
+const blockEvents = {
+  onCopy: (e: any) => e.preventDefault(),
+  onCut: (e: any) => e.preventDefault(),
+  onPaste: (e: any) => e.preventDefault(),
+  onContextMenu: (e: any) => e.preventDefault(),
+  onDragStart: (e: any) => e.preventDefault(),
+  onDrop: (e: any) => e.preventDefault(),
+};
+
+const verdictMeta = {
+  correct: { label: "Correct", icon: CheckCircle, color: "text-success", bg: "bg-success/15", border: "border-success/40" },
+  nearly_correct: { label: "Nearly Correct", icon: AlertTriangle, color: "text-warning", bg: "bg-warning/15", border: "border-warning/40" },
+  partially_correct: { label: "Partially Correct", icon: AlertTriangle, color: "text-warning", bg: "bg-warning/10", border: "border-warning/30" },
+  incorrect: { label: "Incorrect", icon: XCircle, color: "text-destructive", bg: "bg-destructive/15", border: "border-destructive/40" },
+} as const;
 
 export default function CodingChallenge() {
   const { user } = useAuth();
   const { toast } = useToast();
 
   const [domain, setDomain] = useState("dsa");
-  const [difficulty, setDifficulty] = useState("hard");
 
   const [stats, setStats] = useState({ solved: 0, attempted: 0, totalScore: 0 });
-  const [submissions, setSubmissions] = useState<any[]>([]);
 
-  // Challenge mode state
+  // Challenge state
   const [contest, setContest] = useState<Problem[]>([]);
   const [contestIndex, setContestIndex] = useState(0);
   const [contestActive, setContestActive] = useState(false);
@@ -79,7 +100,7 @@ export default function CodingChallenge() {
   const [contestScore, setContestScore] = useState(0);
   const [problemScores, setProblemScores] = useState<Record<string, number>>({});
 
-  // Editor state
+  // Editor
   const [code, setCode] = useState("");
   const [language, setLanguage] = useState("javascript");
   const [evaluating, setEvaluating] = useState(false);
@@ -93,7 +114,6 @@ export default function CodingChallenge() {
     if (user) fetchUserStats();
   }, [user]);
 
-  // Timer for contest
   useEffect(() => {
     if (!contestActive) return;
     timerRef.current = window.setInterval(() => {
@@ -124,7 +144,6 @@ export default function CodingChallenge() {
       solved: solved.size,
       totalScore: subs.reduce((a, b) => a + (b.score || 0), 0),
     });
-    setSubmissions(subs);
   };
 
   const startContest = async () => {
@@ -134,54 +153,43 @@ export default function CodingChallenge() {
     }
     setGenerating(true);
     try {
-      // Try DB first for cached problems
-      const { data: existing } = await supabase
-        .from("coding_problems")
-        .select("*")
-        .eq("category", domain)
-        .eq("difficulty", difficulty)
-        .order("created_at", { ascending: false })
-        .limit(10);
-
-      let problems: Problem[] = (existing as any[]) || [];
-
-      if (problems.length < 10) {
-        const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-coding-problems`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-            },
-            body: JSON.stringify({ category: domain, difficulty, count: 10 }),
-          }
-        );
-        const data = await response.json();
-        const generated = Array.isArray(data?.problems) ? data.problems : [];
-
-        for (const p of generated) {
-          if (!p.title || !p.description) continue;
-          const { data: inserted } = await supabase
-            .from("coding_problems")
-            .insert({
-              title: p.title,
-              description: p.description,
-              category: p.category || domain,
-              difficulty: p.difficulty || difficulty,
-              starter_code: p.starterCode || p.starter_code || {},
-              test_cases: p.testCases || p.test_cases || [],
-              hidden_test_cases: p.hiddenTestCases || p.hidden_test_cases || [],
-              constraints: p.constraints || null,
-              hints: p.hints || [],
-            })
-            .select()
-            .single();
-          if (inserted) problems.push(inserted as any);
+      // Always fetch the curated fixed set (3 easy + 4 medium + 3 hard)
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-coding-problems`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ category: domain }),
         }
+      );
+      const data = await response.json();
+      const generated = Array.isArray(data?.problems) ? data.problems : [];
+
+      const problems: Problem[] = [];
+      for (const p of generated) {
+        if (!p.title || !p.description) continue;
+        // Persist for recruiter / admin visibility, then use the inserted row.
+        const { data: inserted } = await supabase
+          .from("coding_problems")
+          .insert({
+            title: p.title,
+            description: p.description,
+            category: p.category || domain,
+            difficulty: p.difficulty || "medium",
+            starter_code: p.starterCode || p.starter_code || {},
+            test_cases: p.testCases || p.test_cases || [],
+            hidden_test_cases: p.hiddenTestCases || p.hidden_test_cases || [],
+            constraints: p.constraints || null,
+            hints: p.hints || [],
+          })
+          .select()
+          .single();
+        if (inserted) problems.push(inserted as any);
       }
 
-      problems = problems.slice(0, 10);
       if (problems.length === 0) {
         toast({ title: "No problems available", variant: "destructive" });
         setGenerating(false);
@@ -197,7 +205,10 @@ export default function CodingChallenge() {
       setCode((first.starter_code as any)?.[language] || "// Write your solution here\n");
       setSecondsLeft(problems.length * TIME_PER_PROBLEM_MIN * 60);
       setContestActive(true);
-      toast({ title: `🚀 Contest Started`, description: `${problems.length} problems · ${problems.length * TIME_PER_PROBLEM_MIN} min` });
+      toast({
+        title: "🚀 Challenge Started",
+        description: `${problems.length} problems · 3 Easy + 4 Medium + 3 Hard · ${problems.length * TIME_PER_PROBLEM_MIN} min`,
+      });
     } catch (err: any) {
       toast({ title: "Failed to start", description: err.message, variant: "destructive" });
     }
@@ -211,7 +222,7 @@ export default function CodingChallenge() {
     if (reason === "time_up") {
       toast({ title: "⏰ Time's up!", description: `Final score: ${finalScore}/${contest.length * 100}` });
     } else if (reason === "finished") {
-      toast({ title: "🎉 Contest complete!", description: `Final score: ${finalScore}/${contest.length * 100}` });
+      toast({ title: "🎉 Challenge complete!", description: `Final score: ${finalScore}/${contest.length * 100}` });
     }
     fetchUserStats();
   };
@@ -263,11 +274,11 @@ export default function CodingChallenge() {
         const updatedScores = { ...problemScores, [p.id]: newScore };
         setProblemScores(updatedScores);
         setContestScore(Object.values(updatedScores).reduce((a, b) => a + b, 0));
-        if (data.score >= 100) {
-          toast({ title: "✅ Accepted!", description: `Problem ${contestIndex + 1} solved` });
-        } else {
-          toast({ title: `Score: ${data.score}/100`, description: data.feedback });
-        }
+        const v = (data.verdict as keyof typeof verdictMeta) || "incorrect";
+        toast({
+          title: verdictMeta[v]?.label ?? `Score: ${data.score}/100`,
+          description: `Problem ${contestIndex + 1} — ${data.score}/100`,
+        });
         fetchUserStats();
       }
     } catch (err: any) {
@@ -281,20 +292,22 @@ export default function CodingChallenge() {
     const sec = s % 60;
     const h = Math.floor(m / 60);
     const mm = m % 60;
-    return h > 0 ? `${h}:${String(mm).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${mm}:${String(sec).padStart(2, "0")}`;
+    return h > 0
+      ? `${h}:${String(mm).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+      : `${mm}:${String(sec).padStart(2, "0")}`;
   };
 
   const diffColor = (d: string) =>
-    d === "easy" ? "text-success" : d === "medium" ? "text-warning" : d === "hard" ? "text-destructive" : "text-primary";
+    d === "easy" ? "text-success" : d === "medium" ? "text-warning" : "text-destructive";
   const diffBg = (d: string) =>
-    d === "easy" ? "bg-success/10" : d === "medium" ? "bg-warning/10" : d === "hard" ? "bg-destructive/10" : "bg-primary/10";
+    d === "easy" ? "bg-success/10" : d === "medium" ? "bg-warning/10" : "bg-destructive/10";
 
-  // ============ CONTEST LOBBY (LeetCode-style) ============
+  // ============ LOBBY ============
   if (!contestActive) {
     return (
       <DashboardLayout>
         <div className="space-y-6">
-          {/* Hero stats */}
+          {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="glass-card p-5">
               <div className="flex items-center gap-3 mb-2">
@@ -322,25 +335,29 @@ export default function CodingChallenge() {
                 <div className="h-10 w-10 rounded-lg bg-destructive/15 flex items-center justify-center"><Flame className="h-5 w-5 text-destructive" /></div>
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">Eligibility</p>
               </div>
-              <p className="text-sm font-medium text-foreground">Counts toward your placement score</p>
+              <p className="text-sm font-medium text-foreground">Counts toward placement score</p>
             </div>
           </div>
 
-          {/* Challenge launcher */}
+          {/* Launcher */}
           <div className="glass-card p-6">
             <div className="flex items-start gap-4 mb-5">
               <div className="h-12 w-12 rounded-xl gradient-bg flex items-center justify-center flex-shrink-0">
                 <Code className="h-6 w-6 text-primary-foreground" />
               </div>
-              <div>
-                <h2 className="text-2xl font-display font-bold text-foreground">Coding Contest Mode</h2>
+              <div className="flex-1">
+                <h2 className="text-2xl font-display font-bold text-foreground">Coding Challenge</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Solve <span className="text-primary font-semibold">10 interview-grade problems</span> within a fixed time. LeetCode / CodeChef style. Your score directly contributes to your placement eligibility.
+                  Pick a domain and solve <span className="text-primary font-semibold">10 curated problems</span> — <span className="text-success font-medium">3 Easy</span>, <span className="text-warning font-medium">4 Medium</span>, <span className="text-destructive font-medium">3 Hard</span>. Same 10 questions every time per domain.
                 </p>
+                <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground bg-muted/40 rounded-md px-3 py-2 border border-border w-fit">
+                  <ShieldAlert className="h-3.5 w-3.5 text-warning" />
+                  Anti-cheat: copy / paste / right-click are disabled during the challenge. You must type every line.
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Domain</label>
                 <Select value={domain} onValueChange={setDomain}>
@@ -354,24 +371,11 @@ export default function CodingChallenge() {
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Difficulty</label>
-                <Select value={difficulty} onValueChange={setDifficulty}>
-                  <SelectTrigger className="bg-secondary border-border h-11"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {difficulties.map((d) => (
-                      <SelectItem key={d.value} value={d.value}>
-                        <span className={d.color}>● </span>{d.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
               <div className="flex flex-col">
                 <label className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5 block">Time Limit</label>
                 <div className="h-11 flex items-center gap-2 px-3 rounded-md bg-secondary border border-border">
                   <Timer className="h-4 w-4 text-primary" />
-                  <span className="font-mono text-foreground">{10 * TIME_PER_PROBLEM_MIN} minutes</span>
+                  <span className="font-mono text-foreground">{10 * TIME_PER_PROBLEM_MIN} minutes total</span>
                 </div>
               </div>
             </div>
@@ -383,14 +387,14 @@ export default function CodingChallenge() {
               className="w-full mt-5 gradient-bg text-primary-foreground h-12 text-base font-semibold"
             >
               {generating ? (
-                <><Loader2 className="h-5 w-5 mr-2 animate-spin" />Preparing problems...</>
+                <><Loader2 className="h-5 w-5 mr-2 animate-spin" />Loading problems...</>
               ) : (
                 <><Flame className="h-5 w-5 mr-2" />Start 10-Problem Challenge<ArrowRight className="h-5 w-5 ml-2" /></>
               )}
             </Button>
           </div>
 
-          {/* Domain grid teaser */}
+          {/* Domain grid */}
           <div>
             <h3 className="text-lg font-display font-semibold text-foreground mb-3">All Domains</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -402,7 +406,7 @@ export default function CodingChallenge() {
                 >
                   <div className="text-2xl mb-2">{d.icon}</div>
                   <p className="text-sm font-medium text-foreground">{d.label}</p>
-                  <p className="text-xs text-muted-foreground mt-1">10 questions · all levels</p>
+                  <p className="text-xs text-muted-foreground mt-1">3E · 4M · 3H</p>
                 </button>
               ))}
             </div>
@@ -412,16 +416,19 @@ export default function CodingChallenge() {
     );
   }
 
-  // ============ CONTEST EDITOR (LeetCode-style split) ============
+  // ============ EDITOR ============
   const current = contest[contestIndex];
   if (!current) return <DashboardLayout><div /></DashboardLayout>;
 
-  const timeWarning = secondsLeft < 300; // <5min
+  const timeWarning = secondsLeft < 300;
+  const langDef = languages.find((l) => l.value === language)?.prism || Prism.languages.javascript;
+  const verdict = (results?.verdict as keyof typeof verdictMeta) || "incorrect";
+  const VMeta = verdictMeta[verdict];
 
   return (
     <DashboardLayout>
       <div className="space-y-3">
-        {/* Contest top bar */}
+        {/* Top bar */}
         <div className="glass-card px-4 py-3 flex items-center gap-4 flex-wrap">
           <Button variant="ghost" size="sm" onClick={() => endContest("quit")} className="text-muted-foreground">
             <ChevronLeft className="h-4 w-4 mr-1" /> Exit
@@ -437,7 +444,6 @@ export default function CodingChallenge() {
             <span className="font-bold">{formatTime(secondsLeft)}</span>
           </div>
           <div className="flex-1" />
-          {/* Problem nav pills */}
           <div className="flex items-center gap-1 flex-wrap">
             {contest.map((p, i) => {
               const score = problemScores[p.id] || 0;
@@ -457,6 +463,7 @@ export default function CodingChallenge() {
                       ? "bg-warning/20 text-warning hover:bg-warning/30"
                       : "bg-muted text-muted-foreground hover:bg-muted/70"
                   }`}
+                  title={`Problem ${i + 1} (${p.difficulty})`}
                 >
                   {i + 1}
                 </button>
@@ -474,12 +481,15 @@ export default function CodingChallenge() {
           )}
         </div>
 
-        {/* Progress bar */}
         <Progress value={(contestScore / (contest.length * 100)) * 100} className="h-1" />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {/* Problem description */}
-          <div className="glass-card p-5 space-y-4 overflow-auto max-h-[78vh]">
+          {/* Problem panel — copy/paste blocked */}
+          <div
+            {...blockEvents}
+            style={{ userSelect: "none", WebkitUserSelect: "none" }}
+            className="glass-card p-5 space-y-4 overflow-auto max-h-[78vh] select-none"
+          >
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground font-mono">#{contestIndex + 1}</span>
@@ -523,7 +533,7 @@ export default function CodingChallenge() {
             </div>
           </div>
 
-          {/* Editor */}
+          {/* Editor panel */}
           <div className="space-y-3">
             <div className="glass-card overflow-hidden">
               <div className="flex items-center gap-2 p-2 border-b border-border bg-secondary/40">
@@ -533,6 +543,10 @@ export default function CodingChallenge() {
                     {languages.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-warning/5 border border-warning/20 rounded px-2 py-1">
+                  <ShieldAlert className="h-3 w-3 text-warning" />
+                  <span>Paste disabled</span>
+                </div>
                 <div className="flex-1" />
                 <Button size="sm" variant="outline" onClick={() => runOrSubmit("run")} disabled={evaluating} className="h-8">
                   {evaluating ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Play className="h-3 w-3 mr-1" />} Run
@@ -541,37 +555,74 @@ export default function CodingChallenge() {
                   {evaluating ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />} Submit
                 </Button>
               </div>
-              <Textarea
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                className="font-mono text-sm bg-background border-0 rounded-none text-foreground min-h-[420px] resize-y focus-visible:ring-0"
-                spellCheck={false}
-              />
+              <div
+                {...blockEvents}
+                className="bg-[#2d2d2d] max-h-[460px] overflow-auto"
+                style={{ fontFamily: '"Fira Code", "Menlo", monospace' }}
+              >
+                <Editor
+                  value={code}
+                  onValueChange={(v) => setCode(v)}
+                  highlight={(c) => Prism.highlight(c, langDef, language)}
+                  padding={14}
+                  textareaClassName="outline-none focus:outline-none"
+                  style={{
+                    fontFamily: '"Fira Code", "Menlo", monospace',
+                    fontSize: 13,
+                    minHeight: 420,
+                    color: "#f8f8f2",
+                    caretColor: "#fff",
+                  }}
+                />
+              </div>
             </div>
 
             {results && (
-              <div className="glass-card p-4 space-y-3">
+              <div className={`glass-card p-4 space-y-3 border ${VMeta.border}`}>
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-foreground flex items-center gap-2">
-                    {results.score >= 100 ? <CheckCircle className="h-4 w-4 text-success" /> : <XCircle className="h-4 w-4 text-destructive" />}
-                    {results.score >= 100 ? "Accepted" : "Wrong Answer"}
+                  <h4 className={`font-semibold flex items-center gap-2 ${VMeta.color}`}>
+                    <VMeta.icon className="h-5 w-5" />
+                    {VMeta.label}
                   </h4>
                   <span className="text-lg font-bold text-foreground">{results.score}/100</span>
                 </div>
                 <Progress value={results.score} className="h-1.5" />
-                <p className="text-xs text-muted-foreground">{results.totalPassed}/{results.totalTests} test cases passed</p>
-                {results.feedback && <p className="text-xs text-foreground/80">{results.feedback}</p>}
-                {results.executionTimeMs > 0 && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> {results.executionTimeMs}ms
-                  </p>
+                <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                  <span>{results.totalPassed}/{results.totalTests} exact passes</span>
+                  {results.nearMatches > 0 && (
+                    <span className="text-warning">+ {results.nearMatches} near match{results.nearMatches > 1 ? "es" : ""}</span>
+                  )}
+                  {results.executionTimeMs > 0 && (
+                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {results.executionTimeMs}ms</span>
+                  )}
+                </div>
+                {results.feedback && (
+                  <div className={`text-xs p-2 rounded ${VMeta.bg} text-foreground/90`}>
+                    {results.feedback}
+                  </div>
                 )}
-                <div className="space-y-1 max-h-32 overflow-auto">
+                <div className="space-y-1 max-h-40 overflow-auto">
                   {results.results?.map((r: any, i: number) => (
-                    <div key={i} className={`flex items-center gap-2 text-xs p-2 rounded ${r.passed ? "bg-success/10" : "bg-destructive/10"}`}>
-                      {r.passed ? <CheckCircle className="h-3 w-3 text-success" /> : <XCircle className="h-3 w-3 text-destructive" />}
+                    <div
+                      key={i}
+                      className={`flex items-center gap-2 text-xs p-2 rounded ${
+                        r.passed ? "bg-success/10" : r.nearMatch ? "bg-warning/10" : "bg-destructive/10"
+                      }`}
+                    >
+                      {r.passed ? (
+                        <CheckCircle className="h-3 w-3 text-success" />
+                      ) : r.nearMatch ? (
+                        <AlertTriangle className="h-3 w-3 text-warning" />
+                      ) : (
+                        <XCircle className="h-3 w-3 text-destructive" />
+                      )}
                       <span className="text-foreground">Test {i + 1}</span>
-                      {r.actualOutput && <span className="text-muted-foreground ml-auto truncate max-w-[200px]">→ {r.actualOutput}</span>}
+                      <span className={`text-[10px] uppercase ml-1 ${r.passed ? "text-success" : r.nearMatch ? "text-warning" : "text-destructive"}`}>
+                        {r.passed ? "exact" : r.nearMatch ? "near" : "fail"}
+                      </span>
+                      {r.actualOutput && (
+                        <span className="text-muted-foreground ml-auto truncate max-w-[200px]">→ {String(r.actualOutput)}</span>
+                      )}
                     </div>
                   ))}
                 </div>
