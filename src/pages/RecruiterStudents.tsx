@@ -155,13 +155,14 @@ export default function RecruiterStudents() {
     studentUserId: string,
     studentEmail: string,
     studentName: string,
-    decision: string
+    decision: string,
+    reason: string
   ) => {
     setNotifyingId(studentUserId);
     try {
       const recruiterProfile = await supabase
         .from("profiles")
-        .select("full_name")
+        .select("full_name, email")
         .eq("user_id", user?.id)
         .single();
 
@@ -171,14 +172,18 @@ export default function RecruiterStudents() {
           studentName,
           decision,
           recruiterName: recruiterProfile.data?.full_name || "A Recruiter",
+          recruiterEmail: recruiterProfile.data?.email || user?.email || null,
+          reason,
         },
       });
+      const label =
+        decision === "selected" ? "Selection" :
+        decision === "shortlisted" ? "Shortlist" : "Rejection";
       toast({
         title: `📧 Email sent to ${studentName}`,
-        description: `${decision === "selected" ? "Selection" : "Update"} notification delivered.`,
+        description: `${label} notification with reason & admin reference delivered.`,
       });
     } catch {
-      // Non-blocking — just log
       console.warn("Email notification failed (non-critical)");
     } finally {
       setNotifyingId(null);
