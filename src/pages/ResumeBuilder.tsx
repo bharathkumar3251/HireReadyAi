@@ -588,7 +588,7 @@ export default function ResumeBuilder() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                  { key: "codingScore" as const, label: "Coding Test", icon: "💻", color: "text-info" },
+                  { key: "codingScore" as const, label: "Coding Challenge", icon: "💻", color: "text-info" },
                   { key: "aptitudeScore" as const, label: "Aptitude", icon: "🧠", color: "text-accent" },
                   { key: "interviewScore" as const, label: "Interview", icon: "🎤", color: "text-success" },
                 ].map(({ key, label, icon, color }) => (
