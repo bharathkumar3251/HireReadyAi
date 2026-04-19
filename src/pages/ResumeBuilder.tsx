@@ -52,9 +52,10 @@ function generateCandidateId(name: string) {
 }
 
 function computeStatus(coding: number, aptitude: number, interview: number) {
-  const avg = (coding + aptitude + interview) / 3;
-  if (avg >= 70) return "Eligible";
-  if (avg >= 45) return "Needs Improvement";
+  // Weighted: Coding Challenge 40%, Interview 35%, Aptitude 25%
+  const weighted = coding * 0.40 + interview * 0.35 + aptitude * 0.25;
+  if (weighted >= 65 && coding >= 50 && interview >= 50 && aptitude >= 40) return "Eligible";
+  if (weighted >= 45) return "Needs Improvement";
   return "Not Eligible";
 }
 
@@ -112,14 +113,21 @@ export default function ResumeBuilder() {
     setLoadingScores(true);
     try {
       const [codingRes, aptitudeRes, interviewRes] = await Promise.all([
-        supabase.from("coding_submissions").select("score").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10),
+        supabase.from("coding_submissions").select("score, problem_id").eq("user_id", user.id),
         supabase.from("aptitude_sessions").select("score").eq("user_id", user.id).eq("status", "completed").order("created_at", { ascending: false }).limit(5),
         supabase.from("interview_sessions").select("overall_score").eq("user_id", user.id).eq("status", "completed").order("created_at", { ascending: false }).limit(5),
       ]);
-      const codingScores = (codingRes.data || []).map(s => s.score || 0);
+      // Coding Challenge: best score per problem, then average
+      const bestPerProblem = new Map<string, number>();
+      (codingRes.data || []).forEach((s: any) => {
+        const pid = s.problem_id || "unknown";
+        const sc = s.score || 0;
+        if (!bestPerProblem.has(pid) || (bestPerProblem.get(pid) ?? 0) < sc) bestPerProblem.set(pid, sc);
+      });
+      const codingScores = Array.from(bestPerProblem.values());
       const aptitudeScores = (aptitudeRes.data || []).map(s => s.score || 0);
       const interviewScores = (interviewRes.data || []).map(s => s.overall_score || 0);
-      const bestCoding = codingScores.length ? Math.max(...codingScores) : 0;
+      const bestCoding = codingScores.length ? Math.round(codingScores.reduce((a, b) => a + b, 0) / codingScores.length) : 0;
       const bestAptitude = aptitudeScores.length ? Math.max(...aptitudeScores) : 0;
       const bestInterview = interviewScores.length ? Math.max(...interviewScores) : 0;
       const status = computeStatus(bestCoding, bestAptitude, bestInterview);
