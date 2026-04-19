@@ -141,7 +141,8 @@ export default function ResumeGenerator() {
 
   if (!data) return <DashboardLayout><p className="text-muted-foreground">No data available.</p></DashboardLayout>;
 
-  const readinessScore = Math.round((data.interviewScore * 0.35 + data.codingScore * 0.35 + data.aptitudeScore * 0.3));
+  // Weighted readiness: Coding Challenge 40%, Interview 35%, Aptitude 25%
+  const readinessScore = Math.round((data.codingScore * 0.40 + data.interviewScore * 0.35 + data.aptitudeScore * 0.25));
 
   const EligibilityItem = ({ label, passed }: { label: string; passed: boolean }) => (
     <div className="flex items-center gap-2">
