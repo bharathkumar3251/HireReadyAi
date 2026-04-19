@@ -253,7 +253,8 @@ export default function ResumeBuilder() {
     const d = resumeData as ResumeData;
     // Build rich HTML for printing as PDF
     const statusColor = d.finalStatus === "Eligible" ? "#22c55e" : d.finalStatus === "Needs Improvement" ? "#f59e0b" : "#ef4444";
-    const avgScore = Math.round(((d.codingScore || 0) + (d.aptitudeScore || 0) + (d.interviewScore || 0)) / 3);
+    // Weighted: Coding Challenge 40%, Interview 35%, Aptitude 25%
+    const avgScore = Math.round((d.codingScore || 0) * 0.40 + (d.interviewScore || 0) * 0.35 + (d.aptitudeScore || 0) * 0.25);
 
     const html = `<!DOCTYPE html>
 <html>
@@ -353,7 +354,7 @@ export default function ResumeBuilder() {
         ${d.finalStatus || "Pending"}
       </div>
       <div class="score-ring">${avgScore}%</div>
-      <div class="score-label">Avg Score</div>
+      <div class="score-label">Weighted Score</div>
     </div>
   </div>
   
@@ -414,7 +415,7 @@ export default function ResumeBuilder() {
         <div class="section-title">Platform Scores</div>
         <table class="score-table">
           <tr>
-            <td>💻 Coding Test</td>
+            <td>💻 Coding Challenge</td>
             <td>
               ${d.codingScore ?? 0}/100
               <div class="score-bar"><div class="score-fill" style="width:${d.codingScore ?? 0}%;background:#0ea5e9;"></div></div>
