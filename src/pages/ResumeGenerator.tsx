@@ -39,7 +39,7 @@ export default function ResumeGenerator() {
     const [profileRes, interviewsRes, codingRes, aptitudeRes, resumeRes, decisionRes] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", user.id).single(),
       supabase.from("interview_sessions").select("overall_score, status").eq("user_id", user.id),
-      supabase.from("coding_submissions").select("score, status").eq("user_id", user.id),
+      supabase.from("coding_submissions").select("score, status, problem_id").eq("user_id", user.id),
       supabase.from("aptitude_sessions").select("score, status").eq("user_id", user.id).eq("status", "completed"),
       supabase.from("resumes").select("id").eq("user_id", user.id),
       supabase.from("candidate_decisions").select("decision").eq("student_user_id", user.id).limit(1),
@@ -54,10 +54,20 @@ export default function ResumeGenerator() {
     const interviewScore = completedInterviews.length
       ? Math.round(completedInterviews.reduce((a, b) => a + (b.overall_score || 0), 0) / completedInterviews.length)
       : 0;
-    
-    const codingSolved = new Set(coding.filter(c => c.status === "accepted").map((c: any) => c.score)).size;
-    const codingScore = coding.length ? Math.round(coding.reduce((a, b) => a + (b.score || 0), 0) / coding.length) : 0;
-    
+
+    // Coding Challenge performance: take BEST score per problem, then average across attempted problems
+    const bestPerProblem = new Map<string, number>();
+    coding.forEach((c: any) => {
+      const pid = c.problem_id || "unknown";
+      const s = c.score || 0;
+      if (!bestPerProblem.has(pid) || (bestPerProblem.get(pid) ?? 0) < s) {
+        bestPerProblem.set(pid, s);
+      }
+    });
+    const bestScores = Array.from(bestPerProblem.values());
+    const codingScore = bestScores.length ? Math.round(bestScores.reduce((a, b) => a + b, 0) / bestScores.length) : 0;
+    const codingSolved = bestScores.filter(s => s >= 70).length;
+
     const aptitudeScore = aptitude.length ? Math.round(aptitude.reduce((a: number, b: any) => a + (b.score || 0), 0) / aptitude.length) : 0;
 
     const decision = (decisionRes.data as any[])?.[0]?.decision || null;
