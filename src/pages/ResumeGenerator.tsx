@@ -72,7 +72,7 @@ export default function ResumeGenerator() {
 
     const decision = (decisionRes.data as any[])?.[0]?.decision || null;
 
-    const eligible = interviewScore >= 50 && codingScore >= 40 && aptitudeScore >= 40;
+    const eligible = interviewScore >= 50 && codingScore >= 50 && aptitudeScore >= 40;
 
     setData({
       profile,
@@ -166,7 +166,7 @@ export default function ResumeGenerator() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <EligibilityItem label={`Interview: ${data.interviewScore}% (≥50%)`} passed={data.interviewScore >= 50} />
-            <EligibilityItem label={`Coding: ${data.codingScore}% (≥40%)`} passed={data.codingScore >= 40} />
+            <EligibilityItem label={`Coding Challenge: ${data.codingScore}% (≥50%)`} passed={data.codingScore >= 50} />
             <EligibilityItem label={`Aptitude: ${data.aptitudeScore}% (≥40%)`} passed={data.aptitudeScore >= 40} />
             <EligibilityItem label={`Resume: ${data.resumeCount > 0 ? "Uploaded" : "Missing"}`} passed={data.resumeCount > 0} />
           </div>
@@ -187,7 +187,7 @@ export default function ResumeGenerator() {
           </div>
           <div className="glass-card p-4 text-center">
             <p className="text-3xl font-display font-bold text-foreground">{data.codingScore}%</p>
-            <p className="text-xs text-muted-foreground">Coding Score</p>
+            <p className="text-xs text-muted-foreground">Coding Challenge</p>
           </div>
           <div className="glass-card p-4 text-center">
             <p className="text-3xl font-display font-bold text-foreground">{data.aptitudeScore}%</p>
@@ -258,7 +258,7 @@ export default function ResumeGenerator() {
                 </div>
                 <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "6px", textAlign: "center" }}>
                   <div style={{ fontSize: "24px", fontWeight: 700, color: "#0891b2" }}>{data.codingScore}%</div>
-                  <div style={{ fontSize: "11px", color: "#666" }}>Coding ({data.codingSolved} solved)</div>
+                  <div style={{ fontSize: "11px", color: "#666" }}>Coding Challenge ({data.codingSolved} solved)</div>
                 </div>
                 <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "6px", textAlign: "center" }}>
                   <div style={{ fontSize: "24px", fontWeight: 700, color: "#0891b2" }}>{data.aptitudeScore}%</div>
