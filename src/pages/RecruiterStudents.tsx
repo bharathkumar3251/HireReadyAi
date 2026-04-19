@@ -486,7 +486,7 @@ export default function RecruiterStudents() {
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground mt-2">
-                          Selecting or rejecting will send an email notification to the candidate.
+                          Selecting, shortlisting, or rejecting will email the candidate with your reason and the platform admin's contact reference.
                         </p>
                       </div>
                     </div>
