@@ -192,11 +192,12 @@ export default function RecruiterStudents() {
 
   const handleDecision = async (student: StudentProfile, decision: string) => {
     if (!user) return;
+    const reasonNote = noteText || decisions[student.user_id]?.notes || "";
     const { error } = await supabase.from("candidate_decisions").upsert({
       recruiter_id: user.id,
       student_user_id: student.user_id,
       decision,
-      notes: noteText || decisions[student.user_id]?.notes || null,
+      notes: reasonNote || null,
     }, { onConflict: "recruiter_id,student_user_id" });
 
     if (error) {
@@ -204,14 +205,14 @@ export default function RecruiterStudents() {
     } else {
       setDecisions(prev => ({
         ...prev,
-        [student.user_id]: { decision, notes: noteText || prev[student.user_id]?.notes || null },
+        [student.user_id]: { decision, notes: reasonNote || null },
       }));
       toast({ title: `Student marked as ${decision}` });
       setNoteText("");
 
-      // Send email notification for select and reject
-      if (decision === "selected" || decision === "rejected") {
-        await sendNotification(student.user_id, student.email, student.full_name, decision);
+      // Send email notification for select, shortlist, and reject
+      if (decision === "selected" || decision === "rejected" || decision === "shortlisted") {
+        await sendNotification(student.user_id, student.email, student.full_name, decision, reasonNote);
       }
     }
   };
