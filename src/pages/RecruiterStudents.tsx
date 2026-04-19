@@ -155,13 +155,14 @@ export default function RecruiterStudents() {
     studentUserId: string,
     studentEmail: string,
     studentName: string,
-    decision: string
+    decision: string,
+    reason: string
   ) => {
     setNotifyingId(studentUserId);
     try {
       const recruiterProfile = await supabase
         .from("profiles")
-        .select("full_name")
+        .select("full_name, email")
         .eq("user_id", user?.id)
         .single();
 
@@ -171,14 +172,18 @@ export default function RecruiterStudents() {
           studentName,
           decision,
           recruiterName: recruiterProfile.data?.full_name || "A Recruiter",
+          recruiterEmail: recruiterProfile.data?.email || user?.email || null,
+          reason,
         },
       });
+      const label =
+        decision === "selected" ? "Selection" :
+        decision === "shortlisted" ? "Shortlist" : "Rejection";
       toast({
         title: `📧 Email sent to ${studentName}`,
-        description: `${decision === "selected" ? "Selection" : "Update"} notification delivered.`,
+        description: `${label} notification with reason & admin reference delivered.`,
       });
     } catch {
-      // Non-blocking — just log
       console.warn("Email notification failed (non-critical)");
     } finally {
       setNotifyingId(null);
@@ -187,11 +192,12 @@ export default function RecruiterStudents() {
 
   const handleDecision = async (student: StudentProfile, decision: string) => {
     if (!user) return;
+    const reasonNote = noteText || decisions[student.user_id]?.notes || "";
     const { error } = await supabase.from("candidate_decisions").upsert({
       recruiter_id: user.id,
       student_user_id: student.user_id,
       decision,
-      notes: noteText || decisions[student.user_id]?.notes || null,
+      notes: reasonNote || null,
     }, { onConflict: "recruiter_id,student_user_id" });
 
     if (error) {
@@ -199,14 +205,14 @@ export default function RecruiterStudents() {
     } else {
       setDecisions(prev => ({
         ...prev,
-        [student.user_id]: { decision, notes: noteText || prev[student.user_id]?.notes || null },
+        [student.user_id]: { decision, notes: reasonNote || null },
       }));
       toast({ title: `Student marked as ${decision}` });
       setNoteText("");
 
-      // Send email notification for select and reject
-      if (decision === "selected" || decision === "rejected") {
-        await sendNotification(student.user_id, student.email, student.full_name, decision);
+      // Send email notification for select, shortlist, and reject
+      if (decision === "selected" || decision === "rejected" || decision === "shortlisted") {
+        await sendNotification(student.user_id, student.email, student.full_name, decision, reasonNote);
       }
     }
   };
@@ -426,12 +432,14 @@ export default function RecruiterStudents() {
 
                       {/* Notes */}
                       <div>
-                        <h4 className="text-sm font-semibold text-foreground mb-1">Recruiter Notes</h4>
+                        <h4 className="text-sm font-semibold text-foreground mb-1">
+                          Recruiter Notes / Reason <span className="text-xs text-muted-foreground font-normal">(included in candidate's email)</span>
+                        </h4>
                         <Textarea
                           value={expanded ? (noteText || dec?.notes || "") : ""}
                           onChange={e => setNoteText(e.target.value)}
-                          placeholder="Add evaluation notes..."
-                          rows={2}
+                          placeholder="Explain the reason for selection, shortlisting, or rejection. This message will be sent to the candidate."
+                          rows={3}
                           className="bg-secondary border-border text-foreground"
                         />
                       </div>
@@ -478,7 +486,7 @@ export default function RecruiterStudents() {
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground mt-2">
-                          Selecting or rejecting will send an email notification to the candidate.
+                          Selecting, shortlisting, or rejecting will email the candidate with your reason and the platform admin's contact reference.
                         </p>
                       </div>
                     </div>
