@@ -432,12 +432,14 @@ export default function RecruiterStudents() {
 
                       {/* Notes */}
                       <div>
-                        <h4 className="text-sm font-semibold text-foreground mb-1">Recruiter Notes</h4>
+                        <h4 className="text-sm font-semibold text-foreground mb-1">
+                          Recruiter Notes / Reason <span className="text-xs text-muted-foreground font-normal">(included in candidate's email)</span>
+                        </h4>
                         <Textarea
                           value={expanded ? (noteText || dec?.notes || "") : ""}
                           onChange={e => setNoteText(e.target.value)}
-                          placeholder="Add evaluation notes..."
-                          rows={2}
+                          placeholder="Explain the reason for selection, shortlisting, or rejection. This message will be sent to the candidate."
+                          rows={3}
                           className="bg-secondary border-border text-foreground"
                         />
                       </div>
