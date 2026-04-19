@@ -52,9 +52,10 @@ function generateCandidateId(name: string) {
 }
 
 function computeStatus(coding: number, aptitude: number, interview: number) {
-  const avg = (coding + aptitude + interview) / 3;
-  if (avg >= 70) return "Eligible";
-  if (avg >= 45) return "Needs Improvement";
+  // Weighted: Coding Challenge 40%, Interview 35%, Aptitude 25%
+  const weighted = coding * 0.40 + interview * 0.35 + aptitude * 0.25;
+  if (weighted >= 65 && coding >= 50 && interview >= 50 && aptitude >= 40) return "Eligible";
+  if (weighted >= 45) return "Needs Improvement";
   return "Not Eligible";
 }
 
@@ -112,14 +113,21 @@ export default function ResumeBuilder() {
     setLoadingScores(true);
     try {
       const [codingRes, aptitudeRes, interviewRes] = await Promise.all([
-        supabase.from("coding_submissions").select("score").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10),
+        supabase.from("coding_submissions").select("score, problem_id").eq("user_id", user.id),
         supabase.from("aptitude_sessions").select("score").eq("user_id", user.id).eq("status", "completed").order("created_at", { ascending: false }).limit(5),
         supabase.from("interview_sessions").select("overall_score").eq("user_id", user.id).eq("status", "completed").order("created_at", { ascending: false }).limit(5),
       ]);
-      const codingScores = (codingRes.data || []).map(s => s.score || 0);
+      // Coding Challenge: best score per problem, then average
+      const bestPerProblem = new Map<string, number>();
+      (codingRes.data || []).forEach((s: any) => {
+        const pid = s.problem_id || "unknown";
+        const sc = s.score || 0;
+        if (!bestPerProblem.has(pid) || (bestPerProblem.get(pid) ?? 0) < sc) bestPerProblem.set(pid, sc);
+      });
+      const codingScores = Array.from(bestPerProblem.values());
       const aptitudeScores = (aptitudeRes.data || []).map(s => s.score || 0);
       const interviewScores = (interviewRes.data || []).map(s => s.overall_score || 0);
-      const bestCoding = codingScores.length ? Math.max(...codingScores) : 0;
+      const bestCoding = codingScores.length ? Math.round(codingScores.reduce((a, b) => a + b, 0) / codingScores.length) : 0;
       const bestAptitude = aptitudeScores.length ? Math.max(...aptitudeScores) : 0;
       const bestInterview = interviewScores.length ? Math.max(...interviewScores) : 0;
       const status = computeStatus(bestCoding, bestAptitude, bestInterview);
@@ -245,7 +253,8 @@ export default function ResumeBuilder() {
     const d = resumeData as ResumeData;
     // Build rich HTML for printing as PDF
     const statusColor = d.finalStatus === "Eligible" ? "#22c55e" : d.finalStatus === "Needs Improvement" ? "#f59e0b" : "#ef4444";
-    const avgScore = Math.round(((d.codingScore || 0) + (d.aptitudeScore || 0) + (d.interviewScore || 0)) / 3);
+    // Weighted: Coding Challenge 40%, Interview 35%, Aptitude 25%
+    const avgScore = Math.round((d.codingScore || 0) * 0.40 + (d.interviewScore || 0) * 0.35 + (d.aptitudeScore || 0) * 0.25);
 
     const html = `<!DOCTYPE html>
 <html>
@@ -345,7 +354,7 @@ export default function ResumeBuilder() {
         ${d.finalStatus || "Pending"}
       </div>
       <div class="score-ring">${avgScore}%</div>
-      <div class="score-label">Avg Score</div>
+      <div class="score-label">Weighted Score</div>
     </div>
   </div>
   
@@ -406,7 +415,7 @@ export default function ResumeBuilder() {
         <div class="section-title">Platform Scores</div>
         <table class="score-table">
           <tr>
-            <td>💻 Coding Test</td>
+            <td>💻 Coding Challenge</td>
             <td>
               ${d.codingScore ?? 0}/100
               <div class="score-bar"><div class="score-fill" style="width:${d.codingScore ?? 0}%;background:#0ea5e9;"></div></div>
@@ -580,7 +589,7 @@ export default function ResumeBuilder() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                  { key: "codingScore" as const, label: "Coding Test", icon: "💻", color: "text-info" },
+                  { key: "codingScore" as const, label: "Coding Challenge", icon: "💻", color: "text-info" },
                   { key: "aptitudeScore" as const, label: "Aptitude", icon: "🧠", color: "text-accent" },
                   { key: "interviewScore" as const, label: "Interview", icon: "🎤", color: "text-success" },
                 ].map(({ key, label, icon, color }) => (

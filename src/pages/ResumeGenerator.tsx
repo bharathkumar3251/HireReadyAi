@@ -39,7 +39,7 @@ export default function ResumeGenerator() {
     const [profileRes, interviewsRes, codingRes, aptitudeRes, resumeRes, decisionRes] = await Promise.all([
       supabase.from("profiles").select("*").eq("user_id", user.id).single(),
       supabase.from("interview_sessions").select("overall_score, status").eq("user_id", user.id),
-      supabase.from("coding_submissions").select("score, status").eq("user_id", user.id),
+      supabase.from("coding_submissions").select("score, status, problem_id").eq("user_id", user.id),
       supabase.from("aptitude_sessions").select("score, status").eq("user_id", user.id).eq("status", "completed"),
       supabase.from("resumes").select("id").eq("user_id", user.id),
       supabase.from("candidate_decisions").select("decision").eq("student_user_id", user.id).limit(1),
@@ -54,15 +54,25 @@ export default function ResumeGenerator() {
     const interviewScore = completedInterviews.length
       ? Math.round(completedInterviews.reduce((a, b) => a + (b.overall_score || 0), 0) / completedInterviews.length)
       : 0;
-    
-    const codingSolved = new Set(coding.filter(c => c.status === "accepted").map((c: any) => c.score)).size;
-    const codingScore = coding.length ? Math.round(coding.reduce((a, b) => a + (b.score || 0), 0) / coding.length) : 0;
-    
+
+    // Coding Challenge performance: take BEST score per problem, then average across attempted problems
+    const bestPerProblem = new Map<string, number>();
+    coding.forEach((c: any) => {
+      const pid = c.problem_id || "unknown";
+      const s = c.score || 0;
+      if (!bestPerProblem.has(pid) || (bestPerProblem.get(pid) ?? 0) < s) {
+        bestPerProblem.set(pid, s);
+      }
+    });
+    const bestScores = Array.from(bestPerProblem.values());
+    const codingScore = bestScores.length ? Math.round(bestScores.reduce((a, b) => a + b, 0) / bestScores.length) : 0;
+    const codingSolved = bestScores.filter(s => s >= 70).length;
+
     const aptitudeScore = aptitude.length ? Math.round(aptitude.reduce((a: number, b: any) => a + (b.score || 0), 0) / aptitude.length) : 0;
 
     const decision = (decisionRes.data as any[])?.[0]?.decision || null;
 
-    const eligible = interviewScore >= 50 && codingScore >= 40 && aptitudeScore >= 40;
+    const eligible = interviewScore >= 50 && codingScore >= 50 && aptitudeScore >= 40;
 
     setData({
       profile,
@@ -131,7 +141,8 @@ export default function ResumeGenerator() {
 
   if (!data) return <DashboardLayout><p className="text-muted-foreground">No data available.</p></DashboardLayout>;
 
-  const readinessScore = Math.round((data.interviewScore * 0.35 + data.codingScore * 0.35 + data.aptitudeScore * 0.3));
+  // Weighted readiness: Coding Challenge 40%, Interview 35%, Aptitude 25%
+  const readinessScore = Math.round((data.codingScore * 0.40 + data.interviewScore * 0.35 + data.aptitudeScore * 0.25));
 
   const EligibilityItem = ({ label, passed }: { label: string; passed: boolean }) => (
     <div className="flex items-center gap-2">
@@ -155,7 +166,7 @@ export default function ResumeGenerator() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <EligibilityItem label={`Interview: ${data.interviewScore}% (≥50%)`} passed={data.interviewScore >= 50} />
-            <EligibilityItem label={`Coding: ${data.codingScore}% (≥40%)`} passed={data.codingScore >= 40} />
+            <EligibilityItem label={`Coding Challenge: ${data.codingScore}% (≥50%)`} passed={data.codingScore >= 50} />
             <EligibilityItem label={`Aptitude: ${data.aptitudeScore}% (≥40%)`} passed={data.aptitudeScore >= 40} />
             <EligibilityItem label={`Resume: ${data.resumeCount > 0 ? "Uploaded" : "Missing"}`} passed={data.resumeCount > 0} />
           </div>
@@ -176,7 +187,7 @@ export default function ResumeGenerator() {
           </div>
           <div className="glass-card p-4 text-center">
             <p className="text-3xl font-display font-bold text-foreground">{data.codingScore}%</p>
-            <p className="text-xs text-muted-foreground">Coding Score</p>
+            <p className="text-xs text-muted-foreground">Coding Challenge</p>
           </div>
           <div className="glass-card p-4 text-center">
             <p className="text-3xl font-display font-bold text-foreground">{data.aptitudeScore}%</p>
@@ -247,7 +258,7 @@ export default function ResumeGenerator() {
                 </div>
                 <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "6px", textAlign: "center" }}>
                   <div style={{ fontSize: "24px", fontWeight: 700, color: "#0891b2" }}>{data.codingScore}%</div>
-                  <div style={{ fontSize: "11px", color: "#666" }}>Coding ({data.codingSolved} solved)</div>
+                  <div style={{ fontSize: "11px", color: "#666" }}>Coding Challenge ({data.codingSolved} solved)</div>
                 </div>
                 <div style={{ background: "#f8fafc", padding: "10px", borderRadius: "6px", textAlign: "center" }}>
                   <div style={{ fontSize: "24px", fontWeight: 700, color: "#0891b2" }}>{data.aptitudeScore}%</div>
