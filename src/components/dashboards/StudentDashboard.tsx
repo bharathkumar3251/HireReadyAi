@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { FileText, Mic, BookOpen, TrendingUp, Clock, Award, Code, Brain } from "lucide-react";
+import { FileText, Mic, Clock, Award, Code, Brain, Sparkles, LineChart } from "lucide-react";
+import JourneyProgress from "@/components/JourneyProgress";
 
 export default function StudentDashboard() {
   const { user } = useAuth();
@@ -38,15 +39,19 @@ export default function StudentDashboard() {
 
   const quickActions = [
     { to: "/resume-builder", icon: FileText, label: "Build Resume", color: "text-info" },
+    { to: "/resume-analyzer", icon: Sparkles, label: "Resume Analyzer", color: "text-primary" },
     { to: "/mock-interview", icon: Mic, label: "AI Interview", color: "text-primary" },
     { to: "/coding", icon: Code, label: "Coding Challenge", color: "text-warning" },
     { to: "/aptitude", icon: Brain, label: "Aptitude Test", color: "text-success" },
-    { to: "/practice", icon: BookOpen, label: "Practice", color: "text-info" },
-    { to: "/resume-generator", icon: Award, label: "Placement Resume", color: "text-primary" },
+    { to: "/certificate", icon: Award, label: "HireReadyAI Certificate", color: "text-primary" },
+    { to: "/career-report", icon: LineChart, label: "Career Report", color: "text-info" },
   ];
 
   return (
     <div className="space-y-6">
+      {/* Placement journey progress — powered by real DB data */}
+      <JourneyProgress />
+
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
         <div className="glass-card p-5">
