@@ -49,6 +49,9 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Placement journey progress — powered by real DB data */}
+      <JourneyProgress />
+
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
         <div className="glass-card p-5">

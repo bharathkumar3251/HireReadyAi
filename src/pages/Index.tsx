@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
-import { Zap, Mic, BarChart3, BookOpen, Users, FileText, ArrowRight, Sparkles } from "lucide-react";
+import { Zap, Mic, BarChart3, Wand2, Users, FileText, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const features = [
-  { icon: Mic, title: "AI Mock Interviews", desc: "Practice with voice-powered AI interviewers that adapt to your skills" },
-  { icon: FileText, title: "Smart Resume Builder", desc: "Build and analyze resumes with AI-powered suggestions" },
-  { icon: BarChart3, title: "Real-time Analytics", desc: "Track your readiness with detailed performance insights" },
-  { icon: BookOpen, title: "Adaptive Practice", desc: "Aptitude, coding, technical & HR question banks" },
+  { icon: Mic, title: "3-Round AI Mock Interviews", desc: "HR, Technical (personalised from your resume) and Managerial rounds with voice-powered AI" },
+  { icon: FileText, title: "Smart Resume Builder", desc: "Upload or build your resume with AI-powered guidance" },
+  { icon: Sparkles, title: "AI Resume Analyzer", desc: "ATS score, keyword gaps and section-level feedback" },
+  { icon: Wand2, title: "AI Resume Optimizer", desc: "Automatically rewrite sections for ATS compatibility" },
+  { icon: BarChart3, title: "Career Report", desc: "One unified report with AI recommendations and company eligibility" },
   { icon: Users, title: "Recruiter Portal", desc: "End-to-end placement management for recruiters" },
-  { icon: Sparkles, title: "AI Skill Assessment", desc: "Get scored and receive personalized improvement tips" },
 ];
 
 export default function Index() {
