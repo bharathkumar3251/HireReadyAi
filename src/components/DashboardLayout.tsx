@@ -2,21 +2,26 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  Zap, LayoutDashboard, FileText, Mic, BookOpen, Briefcase, Users,
+  Zap, LayoutDashboard, FileText, Mic, Briefcase, Users,
   Settings, LogOut, Menu, ChevronRight, BarChart3, UserCircle,
-  Code, Brain, Award, GraduationCap, Shield
+  Code, Brain, Award, GraduationCap, Shield, Sparkles, Wand2, LineChart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const studentLinks = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/resume-builder", icon: FileText, label: "Resume Builder" },
-  { to: "/mock-interview", icon: Mic, label: "AI Interview" },
+  { to: "/resume-analyzer", icon: Sparkles, label: "AI Resume Analyzer" },
+  { to: "/resume-optimizer", icon: Wand2, label: "AI Resume Optimizer" },
+  { to: "/mock-interview", icon: Mic, label: "AI Mock Interview" },
   { to: "/coding", icon: Code, label: "Coding Challenge" },
   { to: "/aptitude", icon: Brain, label: "Aptitude Test" },
-  { to: "/practice", icon: BookOpen, label: "Practice" },
-  { to: "/resume-generator", icon: Award, label: "Placement Resume" },
+  { to: "/jobs", icon: Briefcase, label: "Jobs" },
+  { to: "/internships", icon: GraduationCap, label: "Internships" },
+  { to: "/certificate", icon: Award, label: "HireReadyAI Certificate" },
+  { to: "/career-report", icon: LineChart, label: "Career Report" },
   { to: "/profile", icon: UserCircle, label: "Profile" },
+  { to: "/settings", icon: Settings, label: "Settings" },
 ];
 
 const recruiterLinks = [
