@@ -452,6 +452,134 @@ export type Database = {
         }
         Relationships: []
       }
+      resume_analyses: {
+        Row: {
+          ats_score: number
+          content_score: number
+          created_at: string
+          domain: string | null
+          formatting_score: number
+          gap_analysis: Json
+          id: string
+          keyword_score: number
+          missing_keywords: Json
+          raw_feedback: string | null
+          resume_id: string | null
+          strengths: Json
+          suggestions: Json
+          user_id: string
+          weaknesses: Json
+        }
+        Insert: {
+          ats_score?: number
+          content_score?: number
+          created_at?: string
+          domain?: string | null
+          formatting_score?: number
+          gap_analysis?: Json
+          id?: string
+          keyword_score?: number
+          missing_keywords?: Json
+          raw_feedback?: string | null
+          resume_id?: string | null
+          strengths?: Json
+          suggestions?: Json
+          user_id: string
+          weaknesses?: Json
+        }
+        Update: {
+          ats_score?: number
+          content_score?: number
+          created_at?: string
+          domain?: string | null
+          formatting_score?: number
+          gap_analysis?: Json
+          id?: string
+          keyword_score?: number
+          missing_keywords?: Json
+          raw_feedback?: string | null
+          resume_id?: string | null
+          strengths?: Json
+          suggestions?: Json
+          user_id?: string
+          weaknesses?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_analyses_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_optimizations: {
+        Row: {
+          added_keywords: Json
+          after_score: number
+          analysis_id: string | null
+          applied: boolean
+          before_score: number
+          change_notes: Json
+          created_at: string
+          id: string
+          optimized_experience: string | null
+          optimized_projects: string | null
+          optimized_skills: string | null
+          optimized_summary: string | null
+          resume_id: string | null
+          user_id: string
+        }
+        Insert: {
+          added_keywords?: Json
+          after_score?: number
+          analysis_id?: string | null
+          applied?: boolean
+          before_score?: number
+          change_notes?: Json
+          created_at?: string
+          id?: string
+          optimized_experience?: string | null
+          optimized_projects?: string | null
+          optimized_skills?: string | null
+          optimized_summary?: string | null
+          resume_id?: string | null
+          user_id: string
+        }
+        Update: {
+          added_keywords?: Json
+          after_score?: number
+          analysis_id?: string | null
+          applied?: boolean
+          before_score?: number
+          change_notes?: Json
+          created_at?: string
+          id?: string
+          optimized_experience?: string | null
+          optimized_projects?: string | null
+          optimized_skills?: string | null
+          optimized_summary?: string | null
+          resume_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_optimizations_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "resume_analyses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resume_optimizations_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resumes: {
         Row: {
           created_at: string
