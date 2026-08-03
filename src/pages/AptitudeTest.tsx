@@ -65,6 +65,8 @@ export default function AptitudeTest() {
   const [totalTime, setTotalTime] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [history, setHistory] = useState<any[]>([]);
+  const [generatingReport, setGeneratingReport] = useState(false);
+  const [report, setReport] = useState<any>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -154,7 +156,29 @@ export default function AptitudeTest() {
         status: "completed",
         completed_at: new Date().toISOString(),
       }).select("id").single();
-      if (data) setSessionId(data.id);
+      
+      if (data) {
+        setSessionId(data.id);
+        setGeneratingReport(true);
+        try {
+          const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-aptitude-report`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            },
+            body: JSON.stringify({ sessionId: data.id }),
+          });
+          const reportData = await res.json();
+          if (reportData.report) {
+            setReport(reportData.report);
+          }
+        } catch (e) {
+          console.error("Failed to generate report:", e);
+        }
+        setGeneratingReport(false);
+      }
+      
       fetchHistory();
     }
   };
@@ -366,8 +390,79 @@ export default function AptitudeTest() {
           })}
         </div>
 
+        {generatingReport && (
+          <div className="glass-card p-6 flex flex-col items-center justify-center space-y-4">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-foreground font-medium">Generating AI Aptitude Report...</p>
+          </div>
+        )}
+
+        {report && !generatingReport && (
+          <div className="glass-card p-8 border border-primary/20 bg-primary/5 space-y-6">
+            <div className="flex items-center gap-3 border-b border-border pb-4">
+              <Brain className="h-6 w-6 text-primary" />
+              <h3 className="text-xl font-display font-bold text-foreground">AI Aptitude Analysis</h3>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide mb-3">Topic Breakdown</h4>
+                <div className="space-y-3">
+                  {report.breakdown && Object.entries(report.breakdown).map(([topic, val]) => (
+                    <div key={topic}>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-muted-foreground">{topic}</span>
+                        <span className="font-mono text-foreground">{String(val)}%</span>
+                      </div>
+                      <Progress value={Number(val)} className="h-1.5" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-sm font-semibold text-success uppercase tracking-wide mb-2">Strengths</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {report.strong_areas?.map((s: string) => (
+                      <span key={s} className="text-xs px-2 py-1 rounded-md bg-success/10 text-success border border-success/20">{s}</span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-destructive uppercase tracking-wide mb-2">Areas to Improve</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {report.weak_areas?.map((w: string) => (
+                      <span key={w} className="text-xs px-2 py-1 rounded-md bg-destructive/10 text-destructive border border-destructive/20">{w}</span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-primary uppercase tracking-wide mb-2">Cognitive Score</h4>
+                  <p className="text-2xl font-display font-bold text-foreground">{report.cognitive_score}/100</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-background rounded-xl p-5 border border-border">
+              <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Zap className="h-4 w-4 text-warning" />
+                Actionable Feedback
+              </h4>
+              <ul className="space-y-2">
+                {report.ai_suggestions?.map((s: string, i: number) => (
+                  <li key={i} className="text-sm text-muted-foreground flex gap-2">
+                    <span className="text-primary mt-0.5">•</span>
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-center gap-4">
-          <Button variant="outline" onClick={() => { setPhase("setup"); setQuestions([]); setAnswers([]); setSessionId(null); }}>
+          <Button variant="outline" onClick={() => { setPhase("setup"); setQuestions([]); setAnswers([]); setSessionId(null); setReport(null); }}>
             <RotateCcw className="h-4 w-4 mr-2" /> Take Another Test
           </Button>
         </div>

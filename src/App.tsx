@@ -20,7 +20,7 @@ import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminSettings from "./pages/AdminSettings";
 import CodingChallenge from "./pages/CodingChallenge";
 import AptitudeTest from "./pages/AptitudeTest";
-import ResumeGenerator from "./pages/ResumeGenerator";
+import Certificate from "./pages/Certificate";
 import CareerReport from "./pages/CareerReport";
 import StudentJobs from "./pages/StudentJobs";
 import StudentInternships from "./pages/StudentInternships";
@@ -56,12 +56,11 @@ const App = () => (
             <Route path="/jobs" element={<ProtectedRoute allowedRoles={["student"]}><StudentJobs /></ProtectedRoute>} />
             <Route path="/internships" element={<ProtectedRoute allowedRoles={["student"]}><StudentInternships /></ProtectedRoute>} />
             {/* HireReadyAI Certificate: canonical /certificate, keep /resume-generator as backwards-compatible alias */}
-            <Route path="/certificate" element={<ProtectedRoute allowedRoles={["student"]}><ResumeGenerator /></ProtectedRoute>} />
+            <Route path="/certificate" element={<ProtectedRoute allowedRoles={["student"]}><Certificate /></ProtectedRoute>} />
             <Route path="/resume-generator" element={<Navigate to="/certificate" replace />} />
             <Route path="/career-report" element={<ProtectedRoute allowedRoles={["student"]}><CareerReport /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute allowedRoles={["student"]}><StudentSettings /></ProtectedRoute>} />
-            {/* Practice module removed — legacy path redirects to Dashboard so old bookmarks don't 404 */}
-            <Route path="/practice" element={<Navigate to="/dashboard" replace />} />
+            {/* Practice module fully removed */}
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/recruiter/students" element={<ProtectedRoute allowedRoles={["recruiter", "admin"]}><RecruiterStudents /></ProtectedRoute>} />
             <Route path="/recruiter/jobs" element={<ProtectedRoute allowedRoles={["recruiter"]}><RecruiterJobs /></ProtectedRoute>} />

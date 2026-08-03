@@ -97,8 +97,10 @@ export default function CodingChallenge() {
   const [contestIndex, setContestIndex] = useState(0);
   const [contestActive, setContestActive] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
+  const [totalSeconds, setTotalSeconds] = useState(0);
   const [contestScore, setContestScore] = useState(0);
   const [problemScores, setProblemScores] = useState<Record<string, number>>({});
+  const [resumeSkills, setResumeSkills] = useState<string[]>([]);
 
   // Editor
   const [code, setCode] = useState("");
@@ -144,6 +146,16 @@ export default function CodingChallenge() {
       solved: solved.size,
       totalScore: subs.reduce((a, b) => a + (b.score || 0), 0),
     });
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("skills")
+      .eq("user_id", user.id)
+      .single();
+    
+    if (profile?.skills) {
+      setResumeSkills(profile.skills);
+    }
   };
 
   const startContest = async () => {
@@ -162,7 +174,7 @@ export default function CodingChallenge() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ category: domain }),
+          body: JSON.stringify({ category: domain, resumeSkills }),
         }
       );
       const data = await response.json();
@@ -199,7 +211,9 @@ export default function CodingChallenge() {
       setResults(null);
       const first = problems[0];
       setCode((first.starter_code as any)?.[language] || "// Write your solution here\n");
-      setSecondsLeft(problems.length * TIME_PER_PROBLEM_MIN * 60);
+      const totalT = problems.length * TIME_PER_PROBLEM_MIN * 60;
+      setSecondsLeft(totalT);
+      setTotalSeconds(totalT);
       setContestActive(true);
       toast({
         title: "🚀 Challenge Started",
@@ -214,12 +228,61 @@ export default function CodingChallenge() {
   const endContest = async (reason: "time_up" | "finished" | "quit") => {
     setContestActive(false);
     if (timerRef.current) clearInterval(timerRef.current);
-    const finalScore = Object.values(problemScores).reduce((a, b) => a + b, 0);
-    if (reason === "time_up") {
-      toast({ title: "⏰ Time's up!", description: `Final score: ${finalScore}/${contest.length * 100}` });
-    } else if (reason === "finished") {
-      toast({ title: "🎉 Challenge complete!", description: `Final score: ${finalScore}/${contest.length * 100}` });
+    
+    let finalScore = 0;
+    if (reason !== "quit") {
+      finalScore = Object.values(problemScores).reduce((a, b) => a + b, 0);
+      const accuracy = contest.length > 0 ? Math.round((Object.values(problemScores).filter(s => s >= 80).length / contest.length) * 100) : 0;
+      const timeTakenSec = totalSeconds - secondsLeft;
+      const timeTakenMin = Math.round(timeTakenSec / 60);
+      
+      const topicPerf: Record<string, { attempted: number; totalScore: number }> = {};
+      contest.forEach(p => {
+        if (!topicPerf[p.category]) topicPerf[p.category] = { attempted: 0, totalScore: 0 };
+        topicPerf[p.category].attempted += 1;
+        topicPerf[p.category].totalScore += problemScores[p.id] || 0;
+      });
+
+      const strong: string[] = [];
+      const weak: string[] = [];
+      Object.entries(topicPerf).forEach(([cat, data]) => {
+        const avg = data.attempted > 0 ? data.totalScore / data.attempted : 0;
+        if (avg >= 70) strong.push(cat);
+        else if (data.attempted > 0) weak.push(cat);
+      });
+
+      const avgScore = contest.length > 0 ? finalScore / contest.length : 0;
+      const problemSolvingScore = Math.min(100, Math.round(avgScore * 0.8 + accuracy * 0.2));
+      const codeQualityScore = Math.min(100, Math.round(avgScore * 0.9 + 10)); // proxy
+      const codingSpeed = timeTakenMin <= contest.length * 5 ? "Fast" : timeTakenMin <= contest.length * 8 ? "Average" : "Slow";
+
+      const overall = Math.round((finalScore / (contest.length * 100)) * 100);
+
+      if (user) {
+        await supabase.from("coding_reports").insert({
+          user_id: user.id,
+          overall_score: overall,
+          accuracy,
+          time_taken: `${timeTakenMin} mins`,
+          question_difficulty: "Mixed",
+          topic_wise_performance: topicPerf,
+          strong_topics: strong,
+          weak_topics: weak,
+          coding_speed: codingSpeed,
+          problem_solving_score: problemSolvingScore,
+          code_quality_score: codeQualityScore,
+        });
+      }
+
+      if (reason === "time_up") {
+        toast({ title: "⏰ Time's up!", description: `Final score: ${finalScore}/${contest.length * 100}` });
+      } else {
+        toast({ title: "🎉 Challenge complete!", description: `Final score: ${finalScore}/${contest.length * 100}` });
+      }
+    } else {
+      toast({ title: "Challenge exited", description: "Your progress was not saved as a final report." });
     }
+    
     fetchUserStats();
   };
 

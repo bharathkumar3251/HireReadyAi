@@ -9,7 +9,8 @@ export type JourneyStepId =
   | "mock_interview"
   | "coding_challenge"
   | "aptitude_test"
-  | "certificate";
+  | "certificate"
+  | "career_report";
 
 export interface JourneyStep {
   id: JourneyStepId;
@@ -43,6 +44,7 @@ export function useJourneyProgress(): JourneyProgress {
     coding_challenge: false,
     aptitude_test: false,
     certificate: false,
+    career_report: false,
   });
 
   const fetch = async () => {
@@ -58,7 +60,8 @@ export function useJourneyProgress(): JourneyProgress {
         .from("interview_sessions")
         .select("id", { head: true, count: "exact" })
         .eq("user_id", user.id)
-        .eq("status", "completed"),
+        .eq("status", "completed")
+        .eq("completed_rounds", 3),
       supabase
         .from("coding_submissions")
         .select("id", { head: true, count: "exact" })
@@ -100,6 +103,17 @@ export function useJourneyProgress(): JourneyProgress {
     const certificateDone =
       resumeDone && interviewDone && codingDone && aptitudeDone;
 
+    let careerReportDone = false;
+    try {
+      const { count } = await (supabase as any)
+        .from("career_reports")
+        .select("id", { head: true, count: "exact" })
+        .eq("user_id", user.id);
+      careerReportDone = (count ?? 0) > 0;
+    } catch {
+      /* table not yet created */
+    }
+
     setFlags({
       resume_builder: resumeDone,
       resume_analyzer: analyzerDone,
@@ -108,6 +122,7 @@ export function useJourneyProgress(): JourneyProgress {
       coding_challenge: codingDone,
       aptitude_test: aptitudeDone,
       certificate: certificateDone,
+      career_report: careerReportDone,
     });
     setLoading(false);
   };
@@ -125,6 +140,7 @@ export function useJourneyProgress(): JourneyProgress {
     { id: "coding_challenge", label: "Coding Challenge", path: "/coding" },
     { id: "aptitude_test", label: "Aptitude Test", path: "/aptitude" },
     { id: "certificate", label: "HireReadyAI Certificate", path: "/certificate" },
+    { id: "career_report", label: "Career Report", path: "/career-report" },
   ];
 
   const steps: JourneyStep[] = definitions.map((d) => ({ ...d, completed: flags[d.id] }));
@@ -134,8 +150,8 @@ export function useJourneyProgress(): JourneyProgress {
     steps,
     completedCount,
     totalCount: steps.length,
-    // Mandatory journey before Jobs/Internships = every step except the certificate itself
-    allMandatoryComplete: steps.filter((s) => s.id !== "certificate").every((s) => s.completed),
+    // Mandatory journey before Jobs/Internships = every step except the certificate and career report
+    allMandatoryComplete: steps.filter((s) => s.id !== "certificate" && s.id !== "career_report").every((s) => s.completed),
     loading,
     refresh: fetch,
   };

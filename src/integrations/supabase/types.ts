@@ -50,6 +50,63 @@ export type Database = {
         }
         Relationships: []
       }
+      aptitude_reports: {
+        Row: {
+          accuracy: number | null
+          ai_suggestions: string[] | null
+          analytical_score: number | null
+          average_time: string | null
+          correct_attempts: number | null
+          created_at: string
+          id: string
+          learning_resources: Json | null
+          logical_score: number | null
+          quantitative_score: number | null
+          strong_chapters: string[] | null
+          time_management: string | null
+          user_id: string
+          verbal_score: number | null
+          weak_chapters: string[] | null
+          wrong_attempts: number | null
+        }
+        Insert: {
+          accuracy?: number | null
+          ai_suggestions?: string[] | null
+          analytical_score?: number | null
+          average_time?: string | null
+          correct_attempts?: number | null
+          created_at?: string
+          id?: string
+          learning_resources?: Json | null
+          logical_score?: number | null
+          quantitative_score?: number | null
+          strong_chapters?: string[] | null
+          time_management?: string | null
+          user_id: string
+          verbal_score?: number | null
+          weak_chapters?: string[] | null
+          wrong_attempts?: number | null
+        }
+        Update: {
+          accuracy?: number | null
+          ai_suggestions?: string[] | null
+          analytical_score?: number | null
+          average_time?: string | null
+          correct_attempts?: number | null
+          created_at?: string
+          id?: string
+          learning_resources?: Json | null
+          logical_score?: number | null
+          quantitative_score?: number | null
+          strong_chapters?: string[] | null
+          time_management?: string | null
+          user_id?: string
+          verbal_score?: number | null
+          weak_chapters?: string[] | null
+          wrong_attempts?: number | null
+        }
+        Relationships: []
+      }
       aptitude_sessions: {
         Row: {
           answers: Json | null
@@ -122,6 +179,108 @@ export type Database = {
         }
         Relationships: []
       }
+      career_reports: {
+        Row: {
+          ai_suggestions: string[] | null
+          aptitude_analysis: string | null
+          career_readiness: string | null
+          coding_analysis: string | null
+          communication_analysis: string | null
+          company_recommendations: string[] | null
+          confidence_analysis: string | null
+          created_at: string
+          domain_suitability: string | null
+          estimated_placement_probability: string | null
+          final_verdict: string | null
+          grammar_analysis: string | null
+          hiring_probability: string | null
+          id: string
+          interview_analysis: string | null
+          learning_roadmap: Json | null
+          next_30_day_plan: Json | null
+          next_60_day_plan: Json | null
+          overall_score: number | null
+          recommended_certifications: string[] | null
+          recommended_coding_platforms: string[] | null
+          recommended_interview_prep: string[] | null
+          recommended_projects: string[] | null
+          resume_analysis: string | null
+          salary_prediction: string | null
+          strengths: string[] | null
+          technical_analysis: string | null
+          top_skills: string[] | null
+          user_id: string
+          weak_skills: string[] | null
+          weaknesses: string[] | null
+        }
+        Insert: {
+          ai_suggestions?: string[] | null
+          aptitude_analysis?: string | null
+          career_readiness?: string | null
+          coding_analysis?: string | null
+          communication_analysis?: string | null
+          company_recommendations?: string[] | null
+          confidence_analysis?: string | null
+          created_at?: string
+          domain_suitability?: string | null
+          estimated_placement_probability?: string | null
+          final_verdict?: string | null
+          grammar_analysis?: string | null
+          hiring_probability?: string | null
+          id?: string
+          interview_analysis?: string | null
+          learning_roadmap?: Json | null
+          next_30_day_plan?: Json | null
+          next_60_day_plan?: Json | null
+          overall_score?: number | null
+          recommended_certifications?: string[] | null
+          recommended_coding_platforms?: string[] | null
+          recommended_interview_prep?: string[] | null
+          recommended_projects?: string[] | null
+          resume_analysis?: string | null
+          salary_prediction?: string | null
+          strengths?: string[] | null
+          technical_analysis?: string | null
+          top_skills?: string[] | null
+          user_id: string
+          weak_skills?: string[] | null
+          weaknesses?: string[] | null
+        }
+        Update: {
+          ai_suggestions?: string[] | null
+          aptitude_analysis?: string | null
+          career_readiness?: string | null
+          coding_analysis?: string | null
+          communication_analysis?: string | null
+          company_recommendations?: string[] | null
+          confidence_analysis?: string | null
+          created_at?: string
+          domain_suitability?: string | null
+          estimated_placement_probability?: string | null
+          final_verdict?: string | null
+          grammar_analysis?: string | null
+          hiring_probability?: string | null
+          id?: string
+          interview_analysis?: string | null
+          learning_roadmap?: Json | null
+          next_30_day_plan?: Json | null
+          next_60_day_plan?: Json | null
+          overall_score?: number | null
+          recommended_certifications?: string[] | null
+          recommended_coding_platforms?: string[] | null
+          recommended_interview_prep?: string[] | null
+          recommended_projects?: string[] | null
+          resume_analysis?: string | null
+          salary_prediction?: string | null
+          strengths?: string[] | null
+          technical_analysis?: string | null
+          top_skills?: string[] | null
+          user_id?: string
+          weak_skills?: string[] | null
+          weaknesses?: string[] | null
+        }
+        Relationships: []
+      }
       coding_problems: {
         Row: {
           category: string
@@ -167,6 +326,54 @@ export type Database = {
           test_cases?: Json
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      coding_reports: {
+        Row: {
+          accuracy: number | null
+          code_quality_score: number | null
+          coding_speed: string | null
+          created_at: string
+          id: string
+          overall_score: number | null
+          problem_solving_score: number | null
+          question_difficulty: string | null
+          strong_topics: string[] | null
+          time_taken: string | null
+          topic_wise_performance: Json | null
+          user_id: string
+          weak_topics: string[] | null
+        }
+        Insert: {
+          accuracy?: number | null
+          code_quality_score?: number | null
+          coding_speed?: string | null
+          created_at?: string
+          id?: string
+          overall_score?: number | null
+          problem_solving_score?: number | null
+          question_difficulty?: string | null
+          strong_topics?: string[] | null
+          time_taken?: string | null
+          topic_wise_performance?: Json | null
+          user_id: string
+          weak_topics?: string[] | null
+        }
+        Update: {
+          accuracy?: number | null
+          code_quality_score?: number | null
+          coding_speed?: string | null
+          created_at?: string
+          id?: string
+          overall_score?: number | null
+          problem_solving_score?: number | null
+          question_difficulty?: string | null
+          strong_topics?: string[] | null
+          time_taken?: string | null
+          topic_wise_performance?: Json | null
+          user_id?: string
+          weak_topics?: string[] | null
         }
         Relationships: []
       }
@@ -219,35 +426,59 @@ export type Database = {
       }
       feedback_reports: {
         Row: {
+          communication_score: number | null
+          confidence_score: number | null
           created_at: string
           detailed_feedback: string | null
+          grammar_score: number | null
           id: string
+          learning_recommendations: string[] | null
           overall_rating: number | null
+          problem_solving_score: number | null
+          professionalism_score: number | null
+          readiness_badge: string | null
           session_id: string
           strengths: string[] | null
           suggestions: string[] | null
+          technical_score: number | null
           user_id: string
           weaknesses: string[] | null
         }
         Insert: {
+          communication_score?: number | null
+          confidence_score?: number | null
           created_at?: string
           detailed_feedback?: string | null
+          grammar_score?: number | null
           id?: string
+          learning_recommendations?: string[] | null
           overall_rating?: number | null
+          problem_solving_score?: number | null
+          professionalism_score?: number | null
+          readiness_badge?: string | null
           session_id: string
           strengths?: string[] | null
           suggestions?: string[] | null
+          technical_score?: number | null
           user_id: string
           weaknesses?: string[] | null
         }
         Update: {
+          communication_score?: number | null
+          confidence_score?: number | null
           created_at?: string
           detailed_feedback?: string | null
+          grammar_score?: number | null
           id?: string
+          learning_recommendations?: string[] | null
           overall_rating?: number | null
+          problem_solving_score?: number | null
+          professionalism_score?: number | null
+          readiness_badge?: string | null
           session_id?: string
           strengths?: string[] | null
           suggestions?: string[] | null
+          technical_score?: number | null
           user_id?: string
           weaknesses?: string[] | null
         }
@@ -260,6 +491,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hireready_certificates: {
+        Row: {
+          aptitude_score: number | null
+          certificate_number: string | null
+          coding_score: number | null
+          created_at: string
+          eligible_companies: string[] | null
+          id: string
+          interview_score: number | null
+          issue_date: string | null
+          overall_score: number | null
+          readiness_badge: string | null
+          resume_score: number | null
+          user_id: string
+          verification_id: string | null
+        }
+        Insert: {
+          aptitude_score?: number | null
+          certificate_number?: string | null
+          coding_score?: number | null
+          created_at?: string
+          eligible_companies?: string[] | null
+          id?: string
+          interview_score?: number | null
+          issue_date?: string | null
+          overall_score?: number | null
+          readiness_badge?: string | null
+          resume_score?: number | null
+          user_id: string
+          verification_id?: string | null
+        }
+        Update: {
+          aptitude_score?: number | null
+          certificate_number?: string | null
+          coding_score?: number | null
+          created_at?: string
+          eligible_companies?: string[] | null
+          id?: string
+          interview_score?: number | null
+          issue_date?: string | null
+          overall_score?: number | null
+          readiness_badge?: string | null
+          resume_score?: number | null
+          user_id?: string
+          verification_id?: string | null
+        }
+        Relationships: []
       }
       interview_messages: {
         Row: {
@@ -299,34 +578,46 @@ export type Database = {
       interview_sessions: {
         Row: {
           completed_at: string | null
+          completed_rounds: number | null
           created_at: string
           difficulty: string
           domain: string
           feedback: string | null
           id: string
           overall_score: number | null
+          resume_context: Json | null
+          round: string | null
+          round_scores: Json | null
           status: string
           user_id: string
         }
         Insert: {
           completed_at?: string | null
+          completed_rounds?: number | null
           created_at?: string
           difficulty?: string
           domain?: string
           feedback?: string | null
           id?: string
           overall_score?: number | null
+          resume_context?: Json | null
+          round?: string | null
+          round_scores?: Json | null
           status?: string
           user_id: string
         }
         Update: {
           completed_at?: string | null
+          completed_rounds?: number | null
           created_at?: string
           difficulty?: string
           domain?: string
           feedback?: string | null
           id?: string
           overall_score?: number | null
+          resume_context?: Json | null
+          round?: string | null
+          round_scores?: Json | null
           status?: string
           user_id?: string
         }

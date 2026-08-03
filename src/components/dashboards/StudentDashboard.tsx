@@ -9,16 +9,18 @@ export default function StudentDashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState({ resumes: 0, interviews: 0, avgScore: 0, codingSolved: 0, aptitudeAvg: 0 });
   const [recentSessions, setRecentSessions] = useState<any[]>([]);
+  const [readinessBadge, setReadinessBadge] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
 
     const fetchData = async () => {
-      const [resumeRes, interviewRes, codingRes, aptitudeRes] = await Promise.all([
+      const [resumeRes, interviewRes, codingRes, aptitudeRes, badgeRes] = await Promise.all([
         supabase.from("resumes").select("id", { count: "exact", head: true }).eq("user_id", user.id),
         supabase.from("interview_sessions").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5),
         supabase.from("coding_submissions").select("status, score").eq("user_id", user.id),
         supabase.from("aptitude_sessions").select("score").eq("user_id", user.id).eq("status", "completed"),
+        supabase.from("hireready_certificates").select("readiness_badge").eq("user_id", user.id).not("readiness_badge", "is", null).order("created_at", { ascending: false }).limit(1),
       ]);
 
       const sessions = interviewRes.data || [];
@@ -30,6 +32,10 @@ export default function StudentDashboard() {
 
       const aptitude = (aptitudeRes.data as any[]) || [];
       const aptitudeAvg = aptitude.length ? Math.round(aptitude.reduce((a: number, b: any) => a + (b.score || 0), 0) / aptitude.length) : 0;
+
+      if (badgeRes && badgeRes.data && badgeRes.data.length > 0) {
+        setReadinessBadge(badgeRes.data[0].readiness_badge);
+      }
 
       setStats({ resumes: resumeRes.count || 0, interviews: sessions.length, avgScore: avg, codingSolved, aptitudeAvg });
       setRecentSessions(sessions);
@@ -78,6 +84,11 @@ export default function StudentDashboard() {
             <div>
               <p className="text-2xl font-display font-bold text-foreground">{stats.avgScore || "—"}</p>
               <p className="text-sm text-muted-foreground">Avg Score</p>
+              {readinessBadge && (
+                <span className="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                  {readinessBadge}
+                </span>
+              )}
             </div>
           </div>
         </div>

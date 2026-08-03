@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { GoogleGenerativeAI } from "npm:@google/generative-ai";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -295,24 +296,78 @@ function getProblems(category: string): Problem[] {
   });
 }
 
-serve((req) => {
+function getAllProblemsFlat(): (Problem & { bankIndex: number, catId: string })[] {
+  const flat = [];
+  for (const catId of Object.keys(PROBLEM_BANK)) {
+    const list = PROBLEM_BANK[catId];
+    for (let i = 0; i < list.length; i++) {
+      flat.push({ ...list[i], catId, bankIndex: i, category: catId, difficulty: "medium" });
+    }
+  }
+  return flat;
+}
+
+serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const respond = async () => {
-      const { category = "dsa" } = await req.json().catch(() => ({}));
-      const problems = getProblems(String(category));
-      return new Response(JSON.stringify({ problems }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    };
-    return respond();
+    const body = await req.json().catch(() => ({}));
+    const { category, resumeSkills = [], recruiterRequirements = [] } = body;
+
+    let targetProblems: Problem[] = [];
+
+    const apiKey = Deno.env.get("GEMINI_API_KEY");
+    if (apiKey && (resumeSkills.length > 0 || recruiterRequirements.length > 0)) {
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json" } });
+      
+      const flat = getAllProblemsFlat();
+      const problemCatalog = flat.map((p, i) => ({ id: i, title: p.title, category: p.catId }));
+      
+      const prompt = `
+        You are an expert technical interviewer.
+        Your task is to select exactly 10 coding problems from the catalog below that best match the candidate's profile or the recruiter's requirements.
+        Choose 3 easy, 4 medium, and 3 hard problems. Return the IDs of the chosen problems in a JSON array.
+        
+        Candidate Skills: ${resumeSkills.join(", ")}
+        Recruiter Requirements: ${recruiterRequirements.join(", ")}
+        Fallback Category: ${category || "dsa"}
+        
+        Catalog:
+        ${JSON.stringify(problemCatalog)}
+        
+        Return ONLY a JSON array of 10 integers (the problem IDs).
+      `;
+
+      try {
+        const result = await model.generateContent(prompt);
+        const text = result.response.text();
+        const ids: number[] = JSON.parse(text);
+        
+        if (Array.isArray(ids) && ids.length === 10) {
+          targetProblems = ids.map((id, index) => {
+            const p = flat[id % flat.length];
+            const diff = DIFFICULTY_PLAN[index].difficulty;
+            return { ...p, difficulty: diff };
+          });
+        }
+      } catch (e) {
+        console.error("Gemini failed, falling back to static category", e);
+      }
+    }
+
+    if (targetProblems.length !== 10) {
+      targetProblems = getProblems(String(category || "dsa"));
+    }
+
+    return new Response(JSON.stringify({ problems: targetProblems }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (err) {
     console.error("generate-coding-problems error:", err);
-    const fallback = getProblems("dsa");
-    return new Response(JSON.stringify({ problems: fallback }), {
+    return new Response(JSON.stringify({ problems: getProblems("dsa") }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

@@ -129,8 +129,7 @@ export default function RecruiterStudents() {
     const codingScore = coding ? Math.min(coding.avgScore, 100) * 0.3 : 0;
     const aptitudeScore = aptitude ? Math.min(aptitude.avgScore, 100) * 0.2 : 0;
     const resumeBonus = hasResume ? 10 : 0;
-    const practiceBonus = stats ? Math.min(stats.count * 5, 10) : 0;
-    return Math.min(Math.round(interviewScore + codingScore + aptitudeScore + resumeBonus + practiceBonus), 100);
+    return Math.min(Math.round(interviewScore + codingScore + aptitudeScore + resumeBonus), 100);
   };
 
   const allSkills = [...new Set(profiles.flatMap(p => p.skills || []))].sort();
